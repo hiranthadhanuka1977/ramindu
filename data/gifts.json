@@ -1,0 +1,42 @@
+{
+  "kicker": "From Ramindu",
+  "lead": "You finished the practice. This sits on the paid shelf. It is yours.",
+  "keep": "Keep it in the library",
+  "empty": "Finish a practice. What Ramindu gives you lands here.",
+  "shelf": "Complimentary",
+  "play": "Play the clip",
+  "items": [
+    {
+      "id": "standard",
+      "title": "What you will tolerate",
+      "source": "Standards desk",
+      "poster": "/images/clip-standard.jpg",
+      "duration": "0:46",
+      "body": "A standard you have not said out loud will be rewritten by the room. One sentence. The behaviour you will no longer break. Keep it where you can see it."
+    },
+    {
+      "id": "barrier",
+      "title": "The name under the habit",
+      "source": "Belief work",
+      "poster": "/images/clip-barrier.jpg",
+      "duration": "0:52",
+      "body": "You called it high standards. The belief under that name is the barrier. Say it in one sentence. A habit you will not name, you will keep."
+    },
+    {
+      "id": "bigger",
+      "title": "The next piece",
+      "source": "You Are Bigger practice",
+      "poster": "/images/clip-bigger.jpg",
+      "duration": "1:04",
+      "body": "The mountain is the eighteen months. It is not today's work. Write one line the other person can hold, and stop there."
+    },
+    {
+      "id": "breaths",
+      "title": "Before you walk in",
+      "source": "State practice",
+      "poster": "/images/clip-breaths.jpg",
+      "duration": "0:58",
+      "body": "One minute. Clarity for the challenge in front of you. Energy you can still spend at the end of the day. A decision that stays clean under pressure. Then say the standard once, and let the other person hold the room."
+    }
+  ]
+}

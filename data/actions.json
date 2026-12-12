@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "title": "Five lines, then her meeting",
+    "detail": "Write five lines: what good looks like in Nimasha’s meeting, and what you will not tolerate. Put the meeting on her calendar. Stay out unless she asks you in.",
+    "measure": "Done when the lines exist before you speak to her."
+  },
+  "linesNoon": {
+    "title": "Five lines before noon",
+    "detail": "Before noon, write the five lines. What good looks like. What you will not tolerate. Then send them to Nimasha.",
+    "measure": "Done when the lines are sent before noon."
+  },
+  "sentence": {
+    "title": "Say the sentence, then leave",
+    "detail": "Tell Nimasha: The meeting is yours. Here is the standard. Call me only if you need a decision. Then leave the room.",
+    "measure": "Done when you have said it and left the room."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "start": "e1",
+  "morningStart": "m1",
+  "nodes": {
+    "e1": {
+      "text": "Kasun. Before I give you anything, tell me the result you are not getting.",
+      "chips": [
+        {
+          "label": "Revenue has been flat for 18 months.",
+          "goto": "e2",
+          "set": {
+            "burningMatter": "Revenue has been flat for 18 months."
+          }
+        }
+      ]
+    },
+    "e2": {
+      "text": "Eighteen months is a long time to call it a phase. What are you still doing that someone on your team should own?",
+      "chips": [
+        {
+          "label": "I still deliver the important client work myself.",
+          "goto": "e3"
+        }
+      ]
+    },
+    "e3": {
+      "text": "Then the market is not your ceiling. You are. A founder who will not release the work trains the team to wait. What have you been tolerating?",
+      "chips": [
+        {
+          "label": "That I am the only one who can hold a serious client.",
+          "goto": "e4",
+          "set": {
+            "standard": "I am not the only one who can hold a serious client."
+          }
+        }
+      ]
+    },
+    "e4": {
+      "text": "That belief feels like a standard. It is a ceiling. If you stepped back and the work dropped, what are you afraid would happen?",
+      "chips": [
+        {
+          "label": "The client would feel the drop, and they would leave.",
+          "goto": "e5"
+        }
+      ]
+    },
+    "e5": {
+      "text": "So the invisible barrier is not a skill gap on the team. It is this: if I am not in the room, the standard dies. Who is closest to holding one client without you?",
+      "chips": [
+        {
+          "label": "Nimasha. She can hold our second-largest client.",
+          "goto": "e6",
+          "set": {
+            "belief": "If I am not in the room, the standard dies."
+          }
+        }
+      ]
+    },
+    "e6": {
+      "text": "We do not fix eighteen months this week. We take the next piece. Write the standard for that client meeting in five lines. Give the meeting to Nimasha. Stay out unless she asks you in. How will you know you did it?",
+      "chips": [
+        {
+          "label": "The meeting is on her calendar, and the five lines are written before I speak to her.",
+          "goto": "e7"
+        }
+      ]
+    },
+    "e7": {
+      "text": "That is the action. I will ask you about those five lines in the morning. Not the revenue. The lines.",
+      "chips": [
+        {
+          "label": "Set this as my action.",
+          "goto": null,
+          "setAction": "lines",
+          "set": {
+            "burningMatter": "Revenue has been flat for 18 months because I am still the ceiling."
+          }
+        }
+      ]
+    },
+    "m1": {
+      "text": "Morning. Did you write the five lines, or are they still in your head?",
+      "chips": [
+        {
+          "label": "They're still in my head.",
+          "goto": "m2a"
+        },
+        {
+          "label": "I wrote them last night.",
+          "goto": "m2b"
+        }
+      ]
+    },
+    "m2a": {
+      "text": "Then we do not add a new plan. A standard you have not written will be rewritten in the meeting, by your nerves. Before noon: five lines. What good looks like. What you will not tolerate. Then send them to Nimasha. Same action. Smaller first step.",
+      "chips": [
+        {
+          "label": "Keep this as today's action.",
+          "goto": null,
+          "setAction": "linesNoon"
+        }
+      ]
+    },
+    "m2b": {
+      "text": "Then the next piece is the sentence, not the strategy. Today you tell Nimasha the meeting is hers, and you say the standard out loud. Which sentence will you actually say?",
+      "chips": [
+        {
+          "label": "The meeting is yours. Here is the standard. Call me only if you need a decision.",
+          "goto": "m3b"
+        }
+      ]
+    },
+    "m3b": {
+      "text": "Say that, and leave the room. We will track whether you stayed out. You are bigger than this plateau. Act like it in one meeting, not in the whole company.",
+      "chips": [
+        {
+          "label": "Set this as my action.",
+          "goto": null,
+          "setAction": "sentence"
+        }
+      ]
+    }
+  }
+}

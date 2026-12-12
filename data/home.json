@@ -1,0 +1,28 @@
+{
+  "before": {
+    "kicker": "This evening",
+    "line": "The commitment is done. The burning matter is not."
+  },
+  "mid": {
+    "kicker": "This evening",
+    "line": "Stay with the burning matter until it is an action."
+  },
+  "after": {
+    "kicker": "This evening",
+    "line": "I will ask about the five lines in the morning. Not the revenue."
+  },
+  "morning": {
+    "kicker": "Tomorrow morning",
+    "line": "Kasun. The five lines are the promise. Revenue can wait until you keep it."
+  },
+  "talk": "Talk with Ramindu",
+  "continue": "Continue with Ramindu",
+  "review": "Review the session",
+  "practice": "Practices",
+  "seeMorning": "See tomorrow morning",
+  "backEvening": "Back to this evening",
+  "burning": "Burning matter",
+  "standard": "Standard",
+  "action": "Open action",
+  "actionDone": "Action done"
+}

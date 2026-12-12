@@ -1,0 +1,19 @@
+{
+  "name": "Kasun",
+  "age": 38,
+  "role": "Founder",
+  "city": "Colombo",
+  "firm": "Client-services firm",
+  "language": "English",
+  "commitment": "I will do the one action I set with Ramindu.",
+  "fiction": "Kasun is a fictional founder, for this guided session.",
+  "splash": {
+    "mark": "RANDENI",
+    "product": "Ramindu Randeni",
+    "productLines": ["Ramindu", "Randeni"],
+    "lines": ["Results coaching", "in your pocket"],
+    "note": "A guided session. You will walk it as Kasun, a Colombo founder.",
+    "enter": "Enter as Kasun",
+    "continue": "Continue as Kasun"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "cards": [
+    {
+      "id": "standard",
+      "kicker": "Standard",
+      "title": "Declare the standard",
+      "summary": "The one sentence you will no longer break.",
+      "locked": false
+    },
+    {
+      "id": "barrier",
+      "kicker": "Belief",
+      "title": "The invisible barrier",
+      "summary": "Name the belief that feels like a standard.",
+      "locked": false
+    },
+    {
+      "id": "bigger",
+      "kicker": "Day 1 of 7",
+      "title": "Bigger than this",
+      "summary": "The next piece of the standard, not the whole eighteen months.",
+      "locked": false
+    },
+    {
+      "id": "breaths",
+      "kicker": "State",
+      "title": "Three breaths",
+      "summary": "One quiet minute before the meeting.",
+      "locked": false
+    },
+    {
+      "id": "forces",
+      "kicker": "Coming from Ramindu",
+      "title": "Five forces",
+      "summary": "The business forces stay locked until he names them.",
+      "locked": true
+    }
+  ],
+  "bigger": {
+    "lesson": [
+      "At Namche, about nineteen, the mountain was larger than his experience. The way through was not the whole range. It was the next piece.",
+      "Your range is eighteen flat months. You do not fix that tonight. You write the first line of the standard Nimasha can hold without you."
+    ],
+    "prompt": "The first line. What does good look like in that meeting?",
+    "sample": "The client leaves knowing the next step, and I was not the one who carried it.",
+    "sampleChip": "Use Kasun's line",
+    "handoff": "Work this with Ramindu",
+    "days": [
+      { "n": 1, "title": "The next piece", "open": true },
+      { "n": 2, "title": "The behaviour you tolerate", "open": false },
+      { "n": 3, "title": "One person who can hold the work", "open": false },
+      { "n": 4, "title": "The sentence you will say", "open": false },
+      { "n": 5, "title": "Stay out of the room", "open": false },
+      { "n": 6, "title": "What you will measure", "open": false },
+      { "n": 7, "title": "The next piece, not the mountain", "open": false }
+    ]
+  },
+  "barrier": {
+    "steps": [
+      {
+        "ask": "When the work is important, what do you do with it?",
+        "chip": "I keep it."
+      },
+      {
+        "ask": "What do you call that habit?",
+        "chip": "High standards."
+      },
+      {
+        "ask": "Name the belief under that name.",
+        "chip": "If I am not in the room, the standard dies.",
+        "saveAs": "If I am not in the room, the standard dies."
+      }
+    ]
+  },
+  "standard": {
+    "prompt": "The sentence you will no longer tolerate breaking.",
+    "sample": "I am not the only one who can hold a serious client.",
+    "sampleChip": "Use Kasun's line",
+    "save": "Keep this standard",
+    "existing": "This sentence is already on your record. Keep it, or write a cleaner one."
+  },
+  "breaths": {
+    "intro": "One minute. No phase names. Three uses of the same breath: clarity in the challenge, energy through the day, a cleaner decision under pressure.",
+    "start": "Begin the minute",
+    "seconds": 60,
+    "phases": [
+      { "above": 40, "label": "Clarity in the challenge" },
+      { "above": 20, "label": "Energy through the day" },
+      { "above": -1, "label": "A cleaner decision under pressure" }
+    ],
+    "close": "Before you walk in, say the standard once. Then let Nimasha hold the room."
+  }
+}

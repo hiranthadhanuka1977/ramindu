@@ -1,11 +1,13 @@
 "use client";
 
-import { home, ui } from "@/lib/content";
+import { ui } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
 
 export function HomeScreen() {
   const { session, setClock, showAction } = useSession();
+  const { home } = useScript();
   const started = session.messages.some((message) => message.speaker === "kasun");
   const block = !session.actionId
     ? session.burningMatter

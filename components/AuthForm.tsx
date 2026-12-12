@@ -2,7 +2,6 @@
 
 import authCopy from "@/data/auth.json";
 import { useAuth } from "@/lib/auth";
-import { useSession } from "@/lib/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -19,13 +18,21 @@ const errors: Record<string, string> = {
 
 export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
   const { signIn, register } = useAuth();
-  const { session } = useSession();
   const router = useRouter();
   const isRegister = mode === "register";
   const [name, setName] = useState("");
-  const [email, setEmail] = useState(isRegister ? "" : authCopy.demo.email);
-  const [password, setPassword] = useState(isRegister ? "" : authCopy.demo.password);
+  const [person, setPerson] = useState(0);
+  const [email, setEmail] = useState(isRegister ? "" : authCopy.demos[0].email);
+  const [password, setPassword] = useState(isRegister ? "" : authCopy.demos[0].password);
   const [error, setError] = useState<string | null>(null);
+
+  const choosePerson = (index: number) => {
+    const demo = authCopy.demos[index];
+    setPerson(index);
+    setEmail(demo.email);
+    setPassword(demo.password);
+    setError(null);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -49,7 +56,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
       setError(errors[code] ?? errors.missing);
       return;
     }
-    router.replace(isRegister ? "/" : session.committed ? "/home" : "/commit");
+    router.replace(isRegister ? "/" : "/home");
   };
 
   return (
@@ -61,6 +68,21 @@ export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
         <p className="auth-kicker">{authCopy.kicker}</p>
         <h1 className="auth-heading">{isRegister ? authCopy.registerTitle : authCopy.signInTitle}</h1>
         <p className="auth-lead">{isRegister ? authCopy.registerLead : authCopy.signInLead}</p>
+        {isRegister ? null : (
+          <div className="account-switch" role="group" aria-label={authCopy.switchLead}>
+            {authCopy.demos.map((demo, index) => (
+              <button
+                key={demo.email}
+                className={person === index ? "on" : ""}
+                type="button"
+                onClick={() => choosePerson(index)}
+              >
+                <strong>{demo.name}</strong>
+                <small>{demo.role}</small>
+              </button>
+            ))}
+          </div>
+        )}
         {isRegister ? (
           <label className="field">
             <span>{authCopy.name}</span>

@@ -1,12 +1,14 @@
 "use client";
 
 import {
-  actions,
-  coach,
   phaseOf,
+  scriptForEmail,
+  type Action,
   type Clock,
   type CoachNode,
+  type Script,
 } from "@/lib/content";
+import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -82,11 +84,17 @@ export const initialSession: Session = {
 };
 
 const KEY = "ramindu-ai-v1";
+const KASUN_EMAIL = "kasun@example.com";
+
+function storageKey(email: string) {
+  return `${KEY}:${email}`;
+}
 
 type PracticeKey = keyof PracticeFlags;
 
 type SessionApi = {
   ready: boolean;
+  sessionReady: boolean;
   session: Session;
   openActionId: string | null;
   commit: () => void;
@@ -106,8 +114,8 @@ type SessionApi = {
 
 const SessionContext = createContext<SessionApi | null>(null);
 
-function raminduMessage(nodeId: string): Message {
-  const node: CoachNode = coach.nodes[nodeId];
+function raminduMessage(nodeId: string, script: Script): Message {
+  const node: CoachNode = script.coach.nodes[nodeId];
   return {
     id: nodeId,
     kind: "say",
@@ -151,9 +159,10 @@ function readAwaiting(value: Awaiting | null | undefined): Awaiting | null {
   };
 }
 
-function deliverAwaiting(current: Session): Session {
+function deliverAwaiting(current: Session, script: Script): Session {
   if (!current.awaiting) return current;
   const { phase, nodeId, actionId, standard } = current.awaiting;
+  const actions: Record<string, Action> = script.actions;
   const messages = [...current.messages];
   let nextActionId = current.actionId;
   let actionStatus = current.actionStatus;
@@ -169,9 +178,9 @@ function deliverAwaiting(current: Session): Session {
     });
   }
   let pendingId = current.pendingId;
-  if (nodeId && coach.nodes[nodeId] && !messages.some((message) => message.nodeId === nodeId)) {
+  if (nodeId && script.coach.nodes[nodeId] && !messages.some((message) => message.nodeId === nodeId)) {
     pendingId = nodeId;
-    messages.push(raminduMessage(nodeId));
+    messages.push(raminduMessage(nodeId, script));
   }
   return {
     ...current,
@@ -186,24 +195,36 @@ function deliverAwaiting(current: Session): Session {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const { ready: authReady, user } = useAuth();
+  const email = user?.email?.trim().toLowerCase() ?? null;
+  const script = scriptForEmail(email);
   const [ready, setReady] = useState(false);
+  const [boundEmail, setBoundEmail] = useState<string | null | undefined>(undefined);
   const [giftNotice, setGiftNotice] = useState<PracticeKey | null>(null);
   const [session, setSession] = useState<Session>(initialSession);
   const [openActionId, setOpenActionId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!authReady) return;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setSession(hydrate(raw));
+      if (!email) {
+        setSession(initialSession);
+      } else {
+        let raw = localStorage.getItem(storageKey(email));
+        if (!raw && email === KASUN_EMAIL) raw = localStorage.getItem(KEY);
+        setSession(raw ? hydrate(raw) : initialSession);
+      }
     } catch {
       setSession(initialSession);
     }
+    setBoundEmail(email);
     setReady(true);
-  }, []);
+  }, [authReady, email]);
 
   useEffect(() => {
-    if (!ready) return;
-    const existing = localStorage.getItem(KEY);
+    if (!ready || !email || boundEmail !== email) return;
+    const key = storageKey(email);
+    const existing = localStorage.getItem(key);
     if (existing && !session.committed) {
       try {
         const previous = JSON.parse(existing) as Partial<Session>;
@@ -212,33 +233,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // The stored value is unreadable, so the current session replaces it.
       }
     }
-    localStorage.setItem(KEY, JSON.stringify(session));
-  }, [ready, session]);
+    localStorage.setItem(key, JSON.stringify(session));
+  }, [ready, email, boundEmail, session]);
 
   useEffect(() => {
-    if (!ready || !session.awaiting) return;
+    if (!ready || boundEmail !== email || !session.awaiting) return;
+    const active = scriptForEmail(email);
     const timer = window.setTimeout(() => {
-      setSession((current) => deliverAwaiting(current));
+      setSession((current) => deliverAwaiting(current, active));
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [ready, session.awaiting]);
+  }, [ready, email, boundEmail, session.awaiting]);
 
   const commit = () => {
     setSession((current) => {
       if (current.committed && current.messages.length > 0) return current;
-      const start = coach.start;
+      const start = script.coach.start;
       return {
         ...current,
         committed: true,
         clock: "evening",
-        messages: [raminduMessage(start)],
+        messages: [raminduMessage(start, script)],
         pendingId: start,
       };
     });
   };
 
   const reset = () => {
-    localStorage.removeItem(KEY);
+    if (email) localStorage.removeItem(storageKey(email));
     setSession(initialSession);
     setOpenActionId(null);
     setGiftNotice(null);
@@ -250,13 +272,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (current.awaiting) return current;
       if (current.pendingId !== nodeId) return current;
       if (phaseOf(nodeId) !== current.clock) return current;
-      const node = coach.nodes[nodeId];
+      const node = script.coach.nodes[nodeId];
       const chip = node?.chips?.[index];
       if (!chip) return current;
 
       const phase = phaseOf(nodeId);
-      const nextNode = chip.goto && coach.nodes[chip.goto] ? chip.goto : null;
-      const nextAction = chip.setAction && actions[chip.setAction] ? chip.setAction : null;
+      const nextNode = chip.goto && script.coach.nodes[chip.goto] ? chip.goto : null;
+      const nextAction = chip.setAction && script.actions[chip.setAction] ? chip.setAction : null;
       const messages: Message[] = [
         ...current.messages,
         {
@@ -276,7 +298,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           id: `a-${nextAction}`,
           kind: "action",
           phase,
-          text: actions[nextAction].title,
+          text: script.actions[nextAction].title,
           actionId: nextAction,
         });
       }
@@ -307,7 +329,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession((current) => {
       if (!current.actionId || current.awaiting) return current;
       if (clock === "evening") return { ...current, clock: "evening" };
-      const start = coach.morningStart;
+      const start = script.coach.morningStart;
       if (current.messages.some((message) => message.nodeId === start)) {
         return { ...current, clock: "morning" };
       }
@@ -353,6 +375,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value: SessionApi = {
     ready,
+    sessionReady: boundEmail !== undefined && (email ?? null) === boundEmail,
     session,
     openActionId,
     commit,

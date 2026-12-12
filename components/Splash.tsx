@@ -1,7 +1,7 @@
 "use client";
 
 import authCopy from "@/data/auth.json";
-import { profile } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useAuth } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import Link from "next/link";
 export function Splash() {
   const { user, signOut } = useAuth();
   const { session } = useSession();
+  const { profile } = useScript();
   const copy = profile.splash;
 
   if (!user) {

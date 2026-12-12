@@ -31,24 +31,25 @@ function isInside(pathname: string) {
 export function PhoneFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, session, openActionId } = useSession();
+  const { ready, session, sessionReady, openActionId } = useSession();
   const { ready: authReady, user } = useAuth();
   const inside = isInside(pathname);
   const authRoute = pathname === "/sign-in" || pathname === "/register";
   const needsAuth = inside || pathname === "/commit";
 
   useEffect(() => {
-    if (!ready || !authReady) return;
+    if (!ready || !authReady || !sessionReady) return;
     if (needsAuth && !user) router.replace("/");
     else if (inside && user && !session.committed) router.replace("/commit");
     else if (pathname === "/sign-in" && user) {
       router.replace(session.committed ? "/home" : "/commit");
     } else if (pathname === "/register" && user) router.replace("/");
-  }, [ready, authReady, needsAuth, inside, authRoute, user, session.committed, router]);
+  }, [ready, authReady, sessionReady, needsAuth, inside, authRoute, user, session.committed, pathname, router]);
 
   const waiting =
     !ready ||
     !authReady ||
+    !sessionReady ||
     (needsAuth && !user) ||
     (inside && Boolean(user) && !session.committed);
   const showTabs = ready && authReady && Boolean(user) && session.committed && inside;

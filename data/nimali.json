@@ -1,0 +1,102 @@
+{
+  "profile": {
+    "name": "Nimali",
+    "age": 41,
+    "role": "Owner",
+    "city": "Colombo",
+    "firm": "Family export firm",
+    "language": "English",
+    "commitment": "I will do the one action I set with Ramindu.",
+    "fiction": "Nimali is a fictional owner, for this guided session.",
+    "splash": {
+      "mark": "RANDENI",
+      "product": "Ramindu Randeni",
+      "productLines": ["Ramindu", "Randeni"],
+      "lines": ["Results coaching", "in your pocket"],
+      "note": "A guided session. You will walk it as Nimali, who runs a family export firm in Colombo.",
+      "enter": "Enter as Nimali",
+      "continue": "Continue as Nimali"
+    }
+  },
+  "home": {
+    "before": {
+      "kicker": "This evening",
+      "line": "The commitment is done. The burning matter is not."
+    },
+    "mid": {
+      "kicker": "This evening",
+      "line": "Stay with the burning matter until it is an action."
+    },
+    "after": {
+      "kicker": "This evening",
+      "line": "I will ask in the morning whether the shipment left without you. Not the order book."
+    },
+    "morning": {
+      "kicker": "Tomorrow morning",
+      "line": "Nimali. One shipment without your signature is the promise. The order book can wait until you keep it."
+    },
+    "talk": "Talk with Ramindu",
+    "continue": "Continue with Ramindu",
+    "review": "Review the session",
+    "practice": "Practices",
+    "seeMorning": "See tomorrow morning",
+    "backEvening": "Back to this evening",
+    "burning": "Burning matter",
+    "standard": "Standard",
+    "action": "Open action",
+    "actionDone": "Action done"
+  },
+  "actions": {
+    "lines": {
+      "title": "One shipment, on his release",
+      "detail": "The next order that is packed and checked. Put the release in Ruwan's hand. Leave the floor before it is sealed. Do not walk back to sign it.",
+      "measure": "Done when that shipment leaves and your signature is not on it."
+    },
+    "linesNoon": {
+      "title": "One carton before noon",
+      "detail": "Before noon, one carton that is already checked. Ruwan seals it. You are not in the room.",
+      "measure": "Done when he seals it and you stayed out."
+    },
+    "sentence": {
+      "title": "Say the sentence, then leave",
+      "detail": "Tell Ruwan: The shipment is yours. Here is the standard. Call me only if you need a decision. Then leave the floor.",
+      "measure": "Done when you have said it and left the floor."
+    }
+  },
+  "practices": {
+    "bigger": {
+      "summary": "The next piece of the standard, not the whole year of slipped orders.",
+      "lesson": [
+        "At Namche, about nineteen, the mountain was larger than his experience. The way through was not the whole range. It was the next piece.",
+        "Your range is a year of slipped orders. You do not fix that tonight. You name the one shipment Ruwan will release without you."
+      ],
+      "prompt": "Which shipment leaves on his release?",
+      "sample": "The next packed order. He seals it. I am not in the room.",
+      "sampleChip": "Use Nimali's line"
+    },
+    "barrier": {
+      "steps": [
+        {
+          "ask": "When the shipment is important, what do you do with it?",
+          "chip": "I keep the signature."
+        },
+        {
+          "ask": "What do you call that habit?",
+          "chip": "Care."
+        },
+        {
+          "ask": "Name the belief under that name.",
+          "chip": "If I am not the last signature, the standard dies.",
+          "saveAs": "If I am not the last signature, the standard dies."
+        }
+      ]
+    },
+    "standard": {
+      "sample": "I am not the only one who can sign a serious order.",
+      "sampleChip": "Use Nimali's line"
+    },
+    "breaths": {
+      "close": "Before you walk onto the floor, say the standard once. Then let Ruwan hold the shipment."
+    }
+  }
+}

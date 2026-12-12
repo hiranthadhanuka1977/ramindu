@@ -880,6 +880,44 @@ textarea {
   line-height: 1.05;
 }
 
+.account-switch {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 4px;
+}
+
+.account-switch button {
+  flex: 1;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid rgba(244, 239, 232, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.account-switch button.on {
+  border-color: transparent;
+  background: #f4efe8;
+  color: #141210;
+}
+
+.account-switch strong,
+.account-switch small {
+  display: block;
+}
+
+.account-switch strong {
+  font-weight: 600;
+}
+
+.account-switch small {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
 .auth-lead {
   margin: 10px 0 6px;
   max-width: 28ch;

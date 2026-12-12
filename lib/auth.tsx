@@ -47,15 +47,16 @@ function normalize(email: string) {
   return email.trim().toLowerCase();
 }
 
-const demoAccount: Account = {
-  name: authCopy.demo.name,
-  email: normalize(authCopy.demo.email),
-  password: authCopy.demo.password,
-};
+const demoAccounts: Account[] = authCopy.demos.map((demo) => ({
+  name: demo.name,
+  email: normalize(demo.email),
+  password: demo.password,
+}));
 
 function ensureDemoAccount() {
-  const accounts = readAccounts().filter((item) => item.email !== demoAccount.email);
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, demoAccount]));
+  const reserved = new Set(demoAccounts.map((item) => item.email));
+  const accounts = readAccounts().filter((item) => !reserved.has(item.email));
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, ...demoAccounts]));
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

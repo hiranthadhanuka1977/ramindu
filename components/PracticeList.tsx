@@ -1,6 +1,7 @@
 "use client";
 
-import { practiceOpen, practices, profile, ui } from "@/lib/content";
+import { practiceOpen, ui } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
 
@@ -14,6 +15,7 @@ const flagFor: Record<string, "bigger" | "barrier" | "standard" | "breaths" | nu
 
 export function PracticeList() {
   const { session } = useSession();
+  const { practices, profile } = useScript();
   const open = practices.cards.filter((card) => practiceOpen(card.id, session));
 
   return (

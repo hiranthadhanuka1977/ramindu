@@ -1,10 +1,12 @@
 "use client";
 
-import { actions, ui } from "@/lib/content";
+import { ui } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 
 export function ActionSheet() {
   const { openActionId, session, hideAction, markActionDone } = useSession();
+  const { actions } = useScript();
   if (!openActionId) return null;
   const action = actions[openActionId];
   if (!action) return null;

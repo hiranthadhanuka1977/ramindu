@@ -1,12 +1,14 @@
 "use client";
 
-import { home, links, practiceOpen, practices, profile, ui } from "@/lib/content";
+import { links, practiceOpen, ui } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
 import { useState } from "react";
 
 export function YouScreen() {
   const { session, reset, showAction } = useSession();
+  const { home, practices, profile } = useScript();
   const [confirming, setConfirming] = useState(false);
 
   return (

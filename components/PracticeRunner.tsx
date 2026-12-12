@@ -1,11 +1,13 @@
 "use client";
 
-import { practiceOpen, practices, ui } from "@/lib/content";
+import { practiceOpen, ui } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export function PracticeRunner({ id }: { id: string }) {
+  const { practices } = useScript();
   const card = practices.cards.find((item) => item.id === id);
   const { session } = useSession();
   if (!card) {
@@ -60,6 +62,7 @@ export function PracticeRunner({ id }: { id: string }) {
 }
 
 function Bigger() {
+  const { practices } = useScript();
   const data = practices.bigger;
   const { session, setFirstLine, completePractice } = useSession();
   const [line, setLine] = useState(session.firstLine ?? "");
@@ -111,6 +114,7 @@ function Bigger() {
 }
 
 function Barrier() {
+  const { practices } = useScript();
   const data = practices.barrier;
   const { session, setBelief, completePractice } = useSession();
   const [step, setStep] = useState(0);
@@ -160,6 +164,7 @@ function Barrier() {
 }
 
 function Standard() {
+  const { practices } = useScript();
   const data = practices.standard;
   const { session, setStandard, completePractice } = useSession();
   const [line, setLine] = useState(session.standard ?? "");
@@ -193,6 +198,7 @@ function Standard() {
 }
 
 function Breaths() {
+  const { practices } = useScript();
   const data = practices.breaths;
   const { completePractice } = useSession();
   const [left, setLeft] = useState<number | null>(null);

@@ -1,0 +1,124 @@
+{
+  "start": "e1",
+  "morningStart": "m1",
+  "nodes": {
+    "e1": {
+      "text": "Nimali. Before I give you anything, tell me the result you are not getting.",
+      "chips": [
+        {
+          "label": "The buyer's orders have slipped for a year.",
+          "goto": "e2",
+          "set": {
+            "burningMatter": "The buyer's orders have slipped for a year."
+          }
+        }
+      ]
+    },
+    "e2": {
+      "text": "A year is a long time to call it the market. What are you still doing that someone in the firm should own?",
+      "chips": [
+        {
+          "label": "I still sign every serious shipment myself.",
+          "goto": "e3"
+        }
+      ]
+    },
+    "e3": {
+      "text": "Then the buyer is not your ceiling. You are. An owner who will not release the signature trains the floor to wait. What have you been tolerating?",
+      "chips": [
+        {
+          "label": "That I am the only one who can sign a serious order.",
+          "goto": "e4",
+          "set": {
+            "standard": "I am not the only one who can sign a serious order."
+          }
+        }
+      ]
+    },
+    "e4": {
+      "text": "That belief feels like a standard. It is a ceiling. If you stepped back and the shipment went out, what are you afraid would happen?",
+      "chips": [
+        {
+          "label": "The buyer would taste the drop, and they would leave.",
+          "goto": "e5"
+        }
+      ]
+    },
+    "e5": {
+      "text": "So the invisible barrier is not a skill gap on the floor. It is this: if I am not the last signature, the standard dies. Who is closest to holding one buyer without you?",
+      "chips": [
+        {
+          "label": "Ruwan. He already runs the packing floor.",
+          "goto": "e6",
+          "set": {
+            "belief": "If I am not the last signature, the standard dies."
+          }
+        }
+      ]
+    },
+    "e6": {
+      "text": "We do not fix a year of slipped orders this week. We take the next piece. The next order that is packed and checked leaves on Ruwan's release. Put it in his hand. Leave the floor before it is sealed. Do not walk back to sign it. How will you know you did it?",
+      "chips": [
+        {
+          "label": "That shipment leaves, and my signature is not on it.",
+          "goto": "e7"
+        }
+      ]
+    },
+    "e7": {
+      "text": "That is the action. I will ask you in the morning whether it left without you. Not the order book. The shipment.",
+      "chips": [
+        {
+          "label": "Set this as my action.",
+          "goto": null,
+          "setAction": "lines",
+          "set": {
+            "burningMatter": "The buyer's orders have slipped for a year because I am still the last signature."
+          }
+        }
+      ]
+    },
+    "m1": {
+      "text": "Morning. Did that shipment leave without your signature, or did you walk back and sign it?",
+      "chips": [
+        {
+          "label": "I walked back and signed it.",
+          "goto": "m2a"
+        },
+        {
+          "label": "It left without my signature.",
+          "goto": "m2b"
+        }
+      ]
+    },
+    "m2a": {
+      "text": "Then we do not add a new plan. A signature you take back teaches the floor to wait. Before noon: one carton that is already checked. He seals it. You are not in the room. Same action. Smaller first step.",
+      "chips": [
+        {
+          "label": "Keep this as today's action.",
+          "goto": null,
+          "setAction": "linesNoon"
+        }
+      ]
+    },
+    "m2b": {
+      "text": "Then the next piece is the sentence, not the strategy. Today you tell Ruwan the shipment is his, and you say the standard out loud. Which sentence will you actually say?",
+      "chips": [
+        {
+          "label": "The shipment is yours. Here is the standard. Call me only if you need a decision.",
+          "goto": "m3b"
+        }
+      ]
+    },
+    "m3b": {
+      "text": "Say that, and leave the floor. We will track whether you stayed out. You are bigger than this slip. Act like it on one shipment, not in the whole firm.",
+      "chips": [
+        {
+          "label": "Set this as my action.",
+          "goto": null,
+          "setAction": "sentence"
+        }
+      ]
+    }
+  }
+}

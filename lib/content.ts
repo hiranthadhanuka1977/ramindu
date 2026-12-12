@@ -3,6 +3,8 @@ import coachJson from "@/data/coach.json";
 import homeJson from "@/data/home.json";
 import linksJson from "@/data/links.json";
 import giftsJson from "@/data/gifts.json";
+import nimaliJson from "@/data/nimali.json";
+import nimaliCoachJson from "@/data/nimali-coach.json";
 import practicesJson from "@/data/practices.json";
 import profileJson from "@/data/profile.json";
 import uiJson from "@/data/ui.json";
@@ -44,6 +46,62 @@ export const coach = coachJson as {
   morningStart: string;
   nodes: Record<string, CoachNode>;
 };
+
+const nimaliCoach = nimaliCoachJson as typeof coach;
+
+const nimaliBigger = nimaliJson.practices.bigger;
+
+const nimaliPractices = {
+  ...practicesJson,
+  cards: practicesJson.cards.map((card) =>
+    card.id === "bigger" ? { ...card, summary: nimaliBigger.summary } : card,
+  ),
+  bigger: {
+    ...practicesJson.bigger,
+    lesson: nimaliBigger.lesson,
+    prompt: nimaliBigger.prompt,
+    sample: nimaliBigger.sample,
+    sampleChip: nimaliBigger.sampleChip,
+  },
+  barrier: nimaliJson.practices.barrier,
+  standard: {
+    ...practicesJson.standard,
+    sample: nimaliJson.practices.standard.sample,
+    sampleChip: nimaliJson.practices.standard.sampleChip,
+  },
+  breaths: {
+    ...practicesJson.breaths,
+    close: nimaliJson.practices.breaths.close,
+  },
+};
+
+export type Script = {
+  profile: typeof profileJson;
+  home: typeof homeJson;
+  coach: typeof coach;
+  actions: Record<string, Action>;
+  practices: typeof practicesJson;
+};
+
+const kasunScript: Script = {
+  profile: profileJson,
+  home: homeJson,
+  coach,
+  actions,
+  practices: practicesJson,
+};
+
+const nimaliScript: Script = {
+  profile: nimaliJson.profile,
+  home: nimaliJson.home,
+  coach: nimaliCoach,
+  actions: nimaliJson.actions,
+  practices: nimaliPractices,
+};
+
+export function scriptForEmail(email: string | null | undefined): Script {
+  return email?.trim().toLowerCase() === "nimali@example.com" ? nimaliScript : kasunScript;
+}
 
 export function phaseOf(nodeId: string): Clock {
   return nodeId.startsWith("m") ? "morning" : "evening";

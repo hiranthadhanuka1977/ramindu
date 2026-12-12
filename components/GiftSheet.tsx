@@ -1,11 +1,13 @@
 "use client";
 
-import { gifts, practices } from "@/lib/content";
+import { gifts } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import { useRouter } from "next/navigation";
 
 export function GiftSheet() {
   const { giftNotice, dismissGift } = useSession();
+  const { practices } = useScript();
   const router = useRouter();
   if (!giftNotice) return null;
   const gift = gifts.items.find((item) => item.id === giftNotice);

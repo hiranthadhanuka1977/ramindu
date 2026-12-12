@@ -1,12 +1,13 @@
 "use client";
 
-import { profile } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 export function CommitGate() {
   const { session, commit } = useSession();
+  const { profile } = useScript();
   const router = useRouter();
 
   useEffect(() => {

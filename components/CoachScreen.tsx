@@ -1,12 +1,14 @@
 "use client";
 
-import { coach, home, phaseOf, profile, ui } from "@/lib/content";
+import { phaseOf, ui, type Script } from "@/lib/content";
+import { useScript } from "@/lib/useScript";
 import { useSession, type Message } from "@/lib/session";
 import Link from "next/link";
 import { Fragment, useEffect, useRef } from "react";
 
 export function CoachScreen() {
   const { session, chooseChip, setClock, showAction } = useSession();
+  const { coach, home, profile } = useScript();
   const endRef = useRef<HTMLDivElement>(null);
   const visible = session.messages.filter((message) =>
     session.clock === "morning" ? true : message.phase === "evening",
@@ -39,7 +41,7 @@ export function CoachScreen() {
           </aside>
         ) : null}
         {visible.map((message) => {
-          const standard = standardAfter(message);
+          const standard = standardAfter(message, coach);
           return (
             <Fragment key={message.id}>
               {message.kind === "action" && message.actionId ? (
@@ -80,9 +82,9 @@ export function CoachScreen() {
                 <button
                   className="btn primary set-action"
                   type="button"
-                  onClick={() => chooseChip("e7", actionChipIndex("e7"))}
+                  onClick={() => chooseChip("e7", actionChipIndex(coach, "e7"))}
                 >
-                  {coach.nodes.e7.chips?.[actionChipIndex("e7")]?.label}
+                  {coach.nodes.e7.chips?.[actionChipIndex(coach, "e7")]?.label}
                 </button>
               ) : null}
             </Fragment>
@@ -140,7 +142,7 @@ export function CoachScreen() {
   );
 }
 
-function actionChipIndex(nodeId: string) {
+function actionChipIndex(coach: Script["coach"], nodeId: string) {
   return coach.nodes[nodeId]?.chips?.findIndex((chip) => chip.setAction === "lines") ?? -1;
 }
 
@@ -148,7 +150,7 @@ function isInlineAction(pendingId: string | null, chip: { setAction?: string }) 
   return pendingId === "e7" && chip.setAction === "lines";
 }
 
-function standardAfter(message: Message) {
+function standardAfter(message: Message, coach: Script["coach"]) {
   if (message.speaker !== "ramindu" || !message.nodeId) return null;
   for (const node of Object.values(coach.nodes)) {
     for (const chip of node.chips ?? []) {

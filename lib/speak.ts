@@ -3,6 +3,7 @@ type VoiceLike = {
   lang: string;
   voiceURI?: string;
   localService?: boolean;
+  default?: boolean;
 };
 
 const FEMALE =
@@ -39,13 +40,76 @@ function choice() {
   return pickCoachVoice(window.speechSynthesis.getVoices());
 }
 
+function describe(voice: VoiceLike) {
+  return `${voice.name} ${voice.voiceURI ?? ""}`.toLowerCase();
+}
+
+function isMaleVoice(voice: VoiceLike) {
+  const blob = describe(voice);
+  return !FEMALE.test(blob) && MALE.test(blob);
+}
+
+function androidVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices();
+  const english = voices.filter((voice) => /^en/i.test(voice.lang));
+  const british = english.filter((voice) => voice.lang.toLowerCase().replace("_", "-").startsWith("en-gb"));
+  return (
+    english.find((voice) => voice.default && isMaleVoice(voice)) ??
+    british.find(isMaleVoice) ??
+    english.find(isMaleVoice) ??
+    british.find((voice) => voice.default) ??
+    british[0] ??
+    english.find((voice) => voice.default) ??
+    null
+  );
+}
+
+function spokenPieces(text: string) {
+  const parts = text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? [text];
+  const pieces: string[] = [];
+  let current = "";
+  for (const part of parts) {
+    if (current && current.length + part.length > 160) {
+      pieces.push(current.trim());
+      current = part;
+    } else {
+      current += part;
+    }
+  }
+  if (current.trim()) pieces.push(current.trim());
+  return pieces;
+}
+
+function speakAndroid(text: string, token: number) {
+  const synth = window.speechSynthesis;
+  const queue = spokenPieces(text);
+  const next = () => {
+    if (token !== speechToken) return;
+    const line = queue.shift();
+    if (!line) return;
+    const utterance = new SpeechSynthesisUtterance(line);
+    const voice = androidVoice();
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = "en-GB";
+    }
+    utterance.onend = next;
+    utterance.onerror = next;
+    synth.speak(utterance);
+  };
+  next();
+}
+
 export function primeSpeech() {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
   const synth = window.speechSynthesis;
   const primer = new SpeechSynthesisUtterance(" ");
   primer.volume = 0.01;
   if (isAndroid()) {
-    primer.lang = "en-GB";
+    synth.getVoices();
+    return;
   } else {
     const picked = choice();
     if (picked) {
@@ -68,22 +132,21 @@ export function speakRamindu(text: string) {
     if (synth.getVoices().length === 0) return;
     started = true;
     synth.removeEventListener("voiceschanged", say);
+    if (isAndroid()) {
+      speakAndroid(text, token);
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     const ios = isIos();
-    const android = isAndroid();
-    if (android) {
-      utterance.lang = "en-GB";
+    const picked = choice();
+    if (picked) {
+      utterance.voice = picked.voice as SpeechSynthesisVoice;
+      utterance.lang = picked.voice.lang;
     } else {
-      const picked = choice();
-      if (picked) {
-        utterance.voice = picked.voice as SpeechSynthesisVoice;
-        utterance.lang = picked.voice.lang;
-      } else {
-        utterance.lang = "en-GB";
-      }
-      if (!ios) utterance.rate = 0.95;
+      utterance.lang = "en-GB";
     }
-    if (!android) synth.cancel();
+    if (!ios) utterance.rate = 0.95;
+    synth.cancel();
     window.setTimeout(() => {
       if (token !== speechToken) return;
       synth.resume();

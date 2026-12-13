@@ -155,6 +155,10 @@ a {
   padding: 28px 22px 22px;
 }
 
+.commit {
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+}
+
 .scroll {
   flex: 1;
   min-height: 0;

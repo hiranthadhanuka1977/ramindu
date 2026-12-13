@@ -2,6 +2,8 @@
 
 import {
   phaseOf,
+  practiceOpen,
+  practices,
   scriptForEmail,
   type Action,
   type Clock,
@@ -44,6 +46,12 @@ export type Awaiting = {
   standard?: string | null;
 };
 
+export type PracticeNotice = {
+  id: string;
+  practiceId: string;
+  read: boolean;
+};
+
 export type Session = {
   committed: boolean;
   clock: Clock;
@@ -58,6 +66,8 @@ export type Session = {
   firstLine: string | null;
   practice: PracticeFlags;
   library: string[];
+  notices: PracticeNotice[];
+  knownPractices: string[];
 };
 
 const emptyPractice: PracticeFlags = {
@@ -81,6 +91,8 @@ export const initialSession: Session = {
   firstLine: null,
   practice: emptyPractice,
   library: [],
+  notices: [],
+  knownPractices: [],
 };
 
 const KEY = "ramindu-ai-v1";
@@ -107,6 +119,7 @@ type SessionApi = {
   completePractice: (key: PracticeKey) => void;
   giftNotice: PracticeKey | null;
   dismissGift: () => void;
+  markNoticesRead: () => void;
   markActionDone: () => void;
   showAction: (actionId: string) => void;
   hideAction: () => void;
@@ -126,9 +139,30 @@ function raminduMessage(nodeId: string, script: Script): Message {
   };
 }
 
+function actionableOpen(session: {
+  messages: Message[];
+  standard: string | null;
+  actionId: string | null;
+  pendingId: string | null;
+}) {
+  return practices.cards
+    .filter((card) => !card.locked && practiceOpen(card.id, session))
+    .map((card) => card.id);
+}
+
+function readNotices(value: unknown): PracticeNotice[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const notice = item as Partial<PracticeNotice>;
+    if (typeof notice.id !== "string" || typeof notice.practiceId !== "string") return [];
+    return [{ id: notice.id, practiceId: notice.practiceId, read: Boolean(notice.read) }];
+  });
+}
+
 function hydrate(raw: string): Session {
   const parsed = JSON.parse(raw) as Partial<Session>;
-  return {
+  const session: Session = {
     ...initialSession,
     ...parsed,
     practice: { ...emptyPractice, ...parsed.practice },
@@ -137,6 +171,17 @@ function hydrate(raw: string): Session {
     clock: parsed.clock === "morning" ? "morning" : "evening",
     actionStatus: parsed.actionStatus === "done" ? "done" : "open",
     awaiting: readAwaiting(parsed.awaiting),
+    notices: [],
+    knownPractices: [],
+  };
+  const open = actionableOpen(session);
+  const storedKnown = Array.isArray(parsed.knownPractices)
+    ? parsed.knownPractices.filter((id): id is string => typeof id === "string")
+    : null;
+  return {
+    ...session,
+    notices: readNotices(parsed.notices),
+    knownPractices: storedKnown ?? open,
   };
 }
 
@@ -234,6 +279,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
     }
     localStorage.setItem(key, JSON.stringify(session));
+  }, [ready, email, boundEmail, session]);
+
+  useEffect(() => {
+    if (!ready || boundEmail !== email) return;
+    const fresh = actionableOpen(session).filter((id) => !session.knownPractices.includes(id));
+    if (fresh.length === 0) return;
+    setSession((current) => {
+      const added = actionableOpen(current).filter((id) => !current.knownPractices.includes(id));
+      if (added.length === 0) return current;
+      return {
+        ...current,
+        knownPractices: [...current.knownPractices, ...added],
+        notices: [
+          ...current.notices,
+          ...added.map((practiceId) => ({
+            id: `practice-${practiceId}`,
+            practiceId,
+            read: false,
+          })),
+        ],
+      };
+    });
   }, [ready, email, boundEmail, session]);
 
   useEffect(() => {
@@ -369,6 +436,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const dismissGift = () => setGiftNotice(null);
 
+  const markNoticesRead = () => {
+    setSession((current) => {
+      if (current.notices.every((notice) => notice.read)) return current;
+      return {
+        ...current,
+        notices: current.notices.map((notice) => ({ ...notice, read: true })),
+      };
+    });
+  };
+
   const markActionDone = () => {
     setSession((current) => ({ ...current, actionStatus: "done" }));
   };
@@ -388,6 +465,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     completePractice,
     giftNotice,
     dismissGift,
+    markNoticesRead,
     markActionDone,
     showAction: setOpenActionId,
     hideAction: () => setOpenActionId(null),

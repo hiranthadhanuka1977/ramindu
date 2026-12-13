@@ -34,5 +34,8 @@
   "practices": "Practices",
   "practiceEmpty": "These open as the session with Ramindu moves.",
   "practiceEarly": "This opens as the session with Ramindu moves.",
+  "notices": "Notifications",
+  "noticeAdded": "A practice was added for you to take action.",
+  "noticesEmpty": "Nothing new yet.",
   "measure": "How you will know"
 }

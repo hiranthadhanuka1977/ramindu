@@ -1,6 +1,7 @@
 "use client";
 
 import { phaseOf, ui, type Script } from "@/lib/content";
+import { primeSpeech, speakRamindu, stopSpeech } from "@/lib/speak";
 import { useScript } from "@/lib/useScript";
 import { useSession, type Message } from "@/lib/session";
 import Link from "next/link";
@@ -22,10 +23,36 @@ export function CoachScreen() {
     .map((chip, index) => ({ chip, index }))
     .filter(({ chip }) => !isInlineAction(session.pendingId, chip));
   const morningExists = session.messages.some((message) => message.nodeId === "m1");
+  const heard = useRef<Set<string> | null>(null);
+  const raminduLines = visible.filter(
+    (message) => message.kind === "say" && message.speaker !== "kasun",
+  );
+  const raminduKey = raminduLines.map((message) => message.id).join("|");
+  const raminduRef = useRef(raminduLines);
+  raminduRef.current = raminduLines;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [visible.length, session.clock, session.firstLine, session.awaiting]);
+
+  useEffect(() => {
+    const lines = raminduRef.current;
+    if (heard.current === null) {
+      heard.current = new Set(lines.map((message) => message.id));
+      return;
+    }
+    const fresh = lines.filter((message) => !heard.current?.has(message.id));
+    fresh.forEach((message) => heard.current?.add(message.id));
+    const latest = fresh.at(-1);
+    if (latest) speakRamindu(latest.text);
+  }, [raminduKey]);
+
+  useEffect(() => () => stopSpeech(), []);
+
+  const answer = (nodeId: string, index: number) => {
+    primeSpeech();
+    chooseChip(nodeId, index);
+  };
 
   return (
     <section className="view">
@@ -82,7 +109,7 @@ export function CoachScreen() {
                 <button
                   className="btn primary set-action"
                   type="button"
-                  onClick={() => chooseChip("e7", actionChipIndex(coach, "e7"))}
+                  onClick={() => answer("e7", actionChipIndex(coach, "e7"))}
                 >
                   {coach.nodes.e7.chips?.[actionChipIndex(coach, "e7")]?.label}
                 </button>
@@ -113,7 +140,7 @@ export function CoachScreen() {
                   key={chip.label}
                   className="chip"
                   type="button"
-                  onClick={() => chooseChip(session.pendingId as string, index)}
+                  onClick={() => answer(session.pendingId as string, index)}
                 >
                   {chip.label}
                 </button>
@@ -124,7 +151,14 @@ export function CoachScreen() {
         {chips.length === 0 && session.clock === "evening" && session.actionId ? (
           <>
             <p className="dock-note">{morningExists ? ui.morningSaved : ui.waiting}</p>
-            <button className="btn primary" type="button" onClick={() => setClock("morning")}>
+            <button
+              className="btn primary"
+              type="button"
+              onClick={() => {
+                primeSpeech();
+                setClock("morning");
+              }}
+            >
               {home.seeMorning}
             </button>
           </>

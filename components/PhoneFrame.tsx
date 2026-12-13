@@ -1,6 +1,7 @@
 "use client";
 
 import { GiftSheet } from "@/components/GiftSheet";
+import { PracticeNotices } from "@/components/PracticeNotices";
 import { IconCoach, IconHome, IconLibrary, IconPractice, IconYou } from "@/components/Icons";
 import { ui } from "@/lib/content";
 import { useAuth } from "@/lib/auth";
@@ -60,6 +61,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
   return (
     <div className="stage">
       <div className={deviceClass}>
+        {showTabs ? <PracticeNotices /> : null}
         <main className="screen">
           {waiting ? (
             <div className="boot">

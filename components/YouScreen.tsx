@@ -1,12 +1,15 @@
 "use client";
 
+import authCopy from "@/data/auth.json";
 import { links, practiceOpen, ui } from "@/lib/content";
+import { useAuth } from "@/lib/auth";
 import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
 import Link from "next/link";
 import { useState } from "react";
 
 export function YouScreen() {
+  const { signOut } = useAuth();
   const { session, reset, showAction } = useSession();
   const { home, practices, profile } = useScript();
   const [confirming, setConfirming] = useState(false);
@@ -90,6 +93,9 @@ export function YouScreen() {
             </a>
           ))}
         </div>
+        <button className="btn ghost block-gap" type="button" onClick={signOut}>
+          {authCopy.signOut}
+        </button>
         <button
           className="btn text danger"
           type="button"

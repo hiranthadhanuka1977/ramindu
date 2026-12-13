@@ -29,6 +29,10 @@ function isIos() {
   return /iPad|iPhone|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+function isAndroid() {
+  return /Android/i.test(navigator.userAgent);
+}
+
 let speechToken = 0;
 
 function choice() {
@@ -40,10 +44,14 @@ export function primeSpeech() {
   const synth = window.speechSynthesis;
   const primer = new SpeechSynthesisUtterance(" ");
   primer.volume = 0.01;
-  const picked = choice();
-  if (picked) {
-    primer.voice = picked.voice as SpeechSynthesisVoice;
-    primer.lang = picked.voice.lang;
+  if (isAndroid()) {
+    primer.lang = "en-GB";
+  } else {
+    const picked = choice();
+    if (picked) {
+      primer.voice = picked.voice as SpeechSynthesisVoice;
+      primer.lang = picked.voice.lang;
+    }
   }
   synth.resume();
   synth.speak(primer);
@@ -61,17 +69,21 @@ export function speakRamindu(text: string) {
     started = true;
     synth.removeEventListener("voiceschanged", say);
     const utterance = new SpeechSynthesisUtterance(text);
-    const picked = choice();
     const ios = isIos();
-    if (picked) {
-      utterance.voice = picked.voice as SpeechSynthesisVoice;
-      utterance.lang = picked.voice.lang;
-    } else {
+    const android = isAndroid();
+    if (android) {
       utterance.lang = "en-GB";
+    } else {
+      const picked = choice();
+      if (picked) {
+        utterance.voice = picked.voice as SpeechSynthesisVoice;
+        utterance.lang = picked.voice.lang;
+      } else {
+        utterance.lang = "en-GB";
+      }
+      if (!ios) utterance.rate = 0.95;
     }
-    if (!ios) utterance.rate = 0.95;
-    if (!picked?.male) utterance.pitch = 0.55;
-    synth.cancel();
+    if (!android) synth.cancel();
     window.setTimeout(() => {
       if (token !== speechToken) return;
       synth.resume();

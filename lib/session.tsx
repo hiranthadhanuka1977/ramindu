@@ -5,6 +5,7 @@ import {
   practiceOpen,
   practices,
   scriptForEmail,
+  talkCoach,
   type Action,
   type Clock,
   type CoachNode,
@@ -52,12 +53,19 @@ export type PracticeNotice = {
   read: boolean;
 };
 
+export type SessionMode = "goal" | "talk";
+
 export type Session = {
   committed: boolean;
+  mode: SessionMode;
+  modeChosen: boolean;
   clock: Clock;
   messages: Message[];
   pendingId: string | null;
   awaiting: Awaiting | null;
+  talkMessages: Message[];
+  talkPendingId: string | null;
+  talkAwaiting: Awaiting | null;
   actionId: string | null;
   actionStatus: "open" | "done";
   burningMatter: string | null;
@@ -79,10 +87,15 @@ const emptyPractice: PracticeFlags = {
 
 export const initialSession: Session = {
   committed: false,
+  mode: "goal",
+  modeChosen: false,
   clock: "evening",
   messages: [],
   pendingId: null,
   awaiting: null,
+  talkMessages: [],
+  talkPendingId: null,
+  talkAwaiting: null,
   actionId: null,
   actionStatus: "open",
   burningMatter: null,
@@ -112,6 +125,7 @@ type SessionApi = {
   commit: () => void;
   reset: () => void;
   chooseChip: (nodeId: string, index: number) => void;
+  enterMode: (mode: SessionMode) => void;
   setClock: (clock: Clock) => void;
   setFirstLine: (line: string) => void;
   setStandard: (text: string) => void;
@@ -168,6 +182,14 @@ function hydrate(raw: string): Session {
     practice: { ...emptyPractice, ...parsed.practice },
     library: mergeLibrary(parsed.library, { ...emptyPractice, ...parsed.practice }),
     messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+    mode: parsed.mode === "talk" ? "talk" : "goal",
+    modeChosen:
+      typeof parsed.modeChosen === "boolean"
+        ? parsed.modeChosen
+        : Array.isArray(parsed.messages) && parsed.messages.length > 0,
+    talkMessages: Array.isArray(parsed.talkMessages) ? parsed.talkMessages : [],
+    talkPendingId: typeof parsed.talkPendingId === "string" ? parsed.talkPendingId : null,
+    talkAwaiting: readAwaiting(parsed.talkAwaiting),
     clock: parsed.clock === "morning" ? "morning" : "evening",
     actionStatus: parsed.actionStatus === "done" ? "done" : "open",
     awaiting: readAwaiting(parsed.awaiting),
@@ -238,6 +260,54 @@ function deliverAwaiting(current: Session, script: Script): Session {
   };
 }
 
+function deliverTalk(current: Session, graph: Script["coach"]): Session {
+  if (!current.talkAwaiting?.nodeId) return { ...current, talkAwaiting: null };
+  const nodeId = current.talkAwaiting.nodeId;
+  const node = graph.nodes[nodeId];
+  if (!node || current.talkMessages.some((message) => message.nodeId === nodeId)) {
+    return { ...current, talkAwaiting: null };
+  }
+  return {
+    ...current,
+    talkMessages: [
+      ...current.talkMessages,
+      {
+        id: nodeId,
+        kind: "say",
+        phase: "evening",
+        speaker: "ramindu",
+        text: node.text,
+        nodeId,
+      },
+    ],
+    talkPendingId: nodeId,
+    talkAwaiting: null,
+  };
+}
+
+function chooseTalk(current: Session, nodeId: string, index: number, name: string): Session {
+  if (current.talkAwaiting || current.talkPendingId !== nodeId) return current;
+  const graph = talkCoach(name);
+  const chip = graph.nodes[nodeId]?.chips?.[index];
+  if (!chip) return current;
+  const next = chip.goto && graph.nodes[chip.goto] ? chip.goto : null;
+  return {
+    ...current,
+    talkMessages: [
+      ...current.talkMessages,
+      {
+        id: `u-${nodeId}`,
+        kind: "say",
+        phase: "evening",
+        speaker: "kasun",
+        text: chip.label,
+      },
+    ],
+    talkPendingId: null,
+    talkAwaiting: next ? { phase: "evening", nodeId: next, actionId: null } : null,
+  };
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { ready: authReady, user } = useAuth();
@@ -304,13 +374,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [ready, email, boundEmail, session]);
 
   useEffect(() => {
-    if (!ready || boundEmail !== email || !session.awaiting) return;
+    if (!ready || boundEmail !== email) return;
+    const talking = session.mode === "talk";
+    if (talking ? !session.talkAwaiting : !session.awaiting) return;
+    const name = script.profile.name;
     const active = scriptForEmail(email);
     const timer = window.setTimeout(() => {
-      setSession((current) => deliverAwaiting(current, active));
+      setSession((current) =>
+        current.mode === "talk" ? deliverTalk(current, talkCoach(name)) : deliverAwaiting(current, active),
+      );
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [ready, email, boundEmail, session.awaiting]);
+  }, [ready, email, boundEmail, session.mode, session.awaiting, session.talkAwaiting, script.profile.name]);
 
   const commit = () => {
     setSession((current) => {
@@ -334,8 +409,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     router.push("/");
   };
 
+  const enterMode = (mode: SessionMode) => {
+    setSession((current) => {
+      if (mode === "goal") return { ...current, mode: "goal", modeChosen: true };
+      if (current.talkMessages.length > 0) return { ...current, mode: "talk", modeChosen: true };
+      const graph = talkCoach(script.profile.name);
+      const start = graph.start;
+      const node = graph.nodes[start];
+      return {
+        ...current,
+        mode: "talk",
+        modeChosen: true,
+        talkMessages: [
+          {
+            id: start,
+            kind: "say",
+            phase: "evening",
+            speaker: "ramindu",
+            text: node.text,
+            nodeId: start,
+          },
+        ],
+        talkPendingId: start,
+        talkAwaiting: null,
+      };
+    });
+  };
+
   const chooseChip = (nodeId: string, index: number) => {
     setSession((current) => {
+      if (current.mode === "talk") return chooseTalk(current, nodeId, index, script.profile.name);
       if (current.awaiting) return current;
       if (current.pendingId !== nodeId) return current;
       if (phaseOf(nodeId) !== current.clock) return current;
@@ -458,6 +561,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     commit,
     reset,
     chooseChip,
+    enterMode,
     setClock,
     setFirstLine,
     setStandard,

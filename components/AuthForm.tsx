@@ -56,7 +56,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
       setError(errors[code] ?? errors.missing);
       return;
     }
-    router.replace(isRegister ? "/" : "/home");
+    router.replace(isRegister ? "/" : "/commit");
   };
 
   return (

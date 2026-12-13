@@ -7,6 +7,7 @@ import nimaliJson from "@/data/nimali.json";
 import nimaliCoachJson from "@/data/nimali-coach.json";
 import practicesJson from "@/data/practices.json";
 import profileJson from "@/data/profile.json";
+import talkJson from "@/data/talk.json";
 import uiJson from "@/data/ui.json";
 
 export type Clock = "evening" | "morning";
@@ -105,6 +106,16 @@ export function scriptForEmail(email: string | null | undefined): Script {
 
 export function phaseOf(nodeId: string): Clock {
   return nodeId.startsWith("m") ? "morning" : "evening";
+}
+
+const talkGraph = talkJson as typeof coach;
+
+export function talkCoach(name: string): typeof coach {
+  const graph = structuredClone(talkGraph);
+  for (const node of Object.values(graph.nodes)) {
+    node.text = node.text.replaceAll("{name}", name);
+  }
+  return graph;
 }
 
 export function practiceOpen(

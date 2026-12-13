@@ -37,5 +37,18 @@
   "notices": "Notifications",
   "noticeAdded": "A practice was added for you to take action.",
   "noticesEmpty": "Nothing new yet.",
+  "progress": "Progress",
+  "progressOf": "of",
+  "progressPractices": "Practices done",
+  "modesLead": "How do you want to meet?",
+  "goalModeKicker": "Goal",
+  "goalModeTitle": "Work toward a goal",
+  "goalModeBody": "You leave with one task to complete, and practices to come back to.",
+  "talkModeKicker": "Conversation",
+  "talkModeTitle": "Just talk",
+  "talkModeBody": "Sit with Ramindu. No task to set, and nothing to practice.",
+  "talkToggle": "Talk",
+  "talkKicker": "Conversation",
+  "talkDone": "That is the conversation.",
   "measure": "How you will know"
 }

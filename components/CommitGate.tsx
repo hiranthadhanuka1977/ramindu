@@ -16,7 +16,10 @@ export function CommitGate() {
 
   return (
     <section className="view commit">
-      <div>
+      <div className="commit-photo">
+        <img src="/images/page-header-peak.jpg" alt="" />
+      </div>
+      <div className="commit-copy">
         <p className="kicker">{profile.splash.product}</p>
         <h1 className="display quote">{profile.commitment}</h1>
         <p className="note">{profile.fiction}</p>

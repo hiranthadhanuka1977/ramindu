@@ -1,0 +1,78 @@
+{
+  "start": "t1",
+  "morningStart": "t1",
+  "nodes": {
+    "t1": {
+      "text": "{name}. No task in this room. What is actually on you?",
+      "chips": [
+        {
+          "label": "Something at work I cannot put down.",
+          "goto": "t2a"
+        },
+        {
+          "label": "I am tired, and I cannot name it.",
+          "goto": "t2b"
+        }
+      ]
+    },
+    "t2a": {
+      "text": "Do not hand me the whole year. What is the piece in front of you today?",
+      "chips": [
+        {
+          "label": "One decision I keep holding.",
+          "goto": "t3"
+        }
+      ]
+    },
+    "t2b": {
+      "text": "Tired is telling you something. What are you still carrying that could wait, or be held by someone else?",
+      "chips": [
+        {
+          "label": "I carry it because I do not trust it to wait.",
+          "goto": "t3"
+        }
+      ]
+    },
+    "t3": {
+      "text": "You get what you tolerate. You have been tolerating this. Say the sentence you have been avoiding.",
+      "chips": [
+        {
+          "label": "I am holding what is not only mine.",
+          "goto": "t4"
+        },
+        {
+          "label": "I stay busy so I do not have to decide.",
+          "goto": "t4"
+        }
+      ]
+    },
+    "t4": {
+      "text": "That is enough to hear yourself. You are bigger than this circumstance. We can stop here, or stay a little longer.",
+      "chips": [
+        {
+          "label": "That is enough for now.",
+          "goto": "t5"
+        },
+        {
+          "label": "Stay with me a little longer.",
+          "goto": "t6"
+        }
+      ]
+    },
+    "t5": {
+      "text": "Good. Leave it in this conversation. When you want a task, that is the other door."
+    },
+    "t6": {
+      "text": "Then one question. If you trusted that you are not the only one who can hold it, what would you put down first?",
+      "chips": [
+        {
+          "label": "The part that is not mine to carry.",
+          "goto": "t7"
+        }
+      ]
+    },
+    "t7": {
+      "text": "Remember that. You do not have to turn it into a performance tonight."
+    }
+  }
+}

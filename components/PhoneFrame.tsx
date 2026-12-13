@@ -42,6 +42,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     if (!ready || !authReady || !sessionReady) return;
     if (needsAuth && !user) router.replace("/");
     else if (inside && user && !session.committed) router.replace("/commit");
+    else if (pathname === "/commit" && user && session.committed) router.replace("/home");
     else if (pathname === "/sign-in" && user) {
       router.replace(session.committed ? "/home" : "/commit");
     } else if (pathname === "/register" && user) router.replace("/");
@@ -52,7 +53,8 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     !authReady ||
     !sessionReady ||
     (needsAuth && !user) ||
-    (inside && Boolean(user) && !session.committed);
+    (inside && Boolean(user) && !session.committed) ||
+    (pathname === "/commit" && Boolean(user) && session.committed);
   const showTabs = ready && authReady && Boolean(user) && session.committed && inside;
   const landing = pathname === "/";
   const signIn = pathname === "/sign-in";

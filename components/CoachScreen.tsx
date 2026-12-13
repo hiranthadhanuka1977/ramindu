@@ -1,6 +1,6 @@
 "use client";
 
-import { phaseOf, ui, type Script } from "@/lib/content";
+import { phaseOf, talkCoach, ui, type Script } from "@/lib/content";
 import { primeSpeech, speakRamindu, stopSpeech } from "@/lib/speak";
 import { useScript } from "@/lib/useScript";
 import { useSession, type Message } from "@/lib/session";
@@ -8,22 +8,27 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef } from "react";
 
 export function CoachScreen() {
-  const { session, chooseChip, setClock, showAction } = useSession();
-  const { coach, home, profile } = useScript();
+  const { session, chooseChip, setClock, showAction, enterMode } = useSession();
+  const { coach: goalCoach, home, profile } = useScript();
+  const talking = session.mode === "talk";
+  const coach = talking ? talkCoach(profile.name) : goalCoach;
+  const awaiting = talking ? session.talkAwaiting : session.awaiting;
+  const pendingId = talking ? session.talkPendingId : session.pendingId;
   const endRef = useRef<HTMLDivElement>(null);
-  const visible = session.messages.filter((message) =>
-    session.clock === "morning" ? true : message.phase === "evening",
+  const visible = (talking ? session.talkMessages : session.messages).filter((message) =>
+    talking || session.clock === "morning" ? true : message.phase === "evening",
   );
-  const pending = session.pendingId ? coach.nodes[session.pendingId] : null;
+  const pending = pendingId ? coach.nodes[pendingId] : null;
   const chips =
-    session.pendingId && pending && phaseOf(session.pendingId) === session.clock
+    pendingId && pending && (talking || phaseOf(pendingId) === session.clock)
       ? (pending.chips ?? [])
       : [];
   const dockChips = chips
     .map((chip, index) => ({ chip, index }))
-    .filter(({ chip }) => !isInlineAction(session.pendingId, chip));
+    .filter(({ chip }) => talking || !isInlineAction(pendingId, chip));
   const morningExists = session.messages.some((message) => message.nodeId === "m1");
   const heard = useRef<Set<string> | null>(null);
+  const heardMode = useRef(session.mode);
   const raminduLines = visible.filter(
     (message) => message.kind === "say" && message.speaker !== "kasun",
   );
@@ -33,11 +38,12 @@ export function CoachScreen() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [visible.length, session.clock, session.firstLine, session.awaiting]);
+  }, [visible.length, session.clock, session.firstLine, awaiting]);
 
   useEffect(() => {
     const lines = raminduRef.current;
-    if (heard.current === null) {
+    if (heard.current === null || heardMode.current !== session.mode) {
+      heardMode.current = session.mode;
       heard.current = new Set(lines.map((message) => message.id));
       return;
     }
@@ -45,7 +51,7 @@ export function CoachScreen() {
     fresh.forEach((message) => heard.current?.add(message.id));
     const latest = fresh.at(-1);
     if (latest) speakRamindu(latest.text);
-  }, [raminduKey]);
+  }, [raminduKey, session.mode]);
 
   useEffect(() => () => stopSpeech(), []);
 
@@ -56,12 +62,26 @@ export function CoachScreen() {
 
   return (
     <section className="view">
-      <header className="topbar">
-        <p className="kicker">{session.clock === "morning" ? ui.morning : ui.evening}</p>
-        <h1 className="screen-title">{ui.coachTitle}</h1>
+      <header className="topbar coach-head">
+        <div>
+          <p className="kicker">{talking ? ui.talkKicker : session.clock === "morning" ? ui.morning : ui.evening}</p>
+          <h1 className="screen-title">{ui.coachTitle}</h1>
+        </div>
+        <div className="when" role="group" aria-label={ui.coachTitle}>
+          <button
+            type="button"
+            className={talking ? "" : "on"}
+            onClick={() => enterMode("goal")}
+          >
+            {ui.coachTitle}
+          </button>
+          <button type="button" className={talking ? "on" : ""} onClick={() => enterMode("talk")}>
+            {ui.talkToggle}
+          </button>
+        </div>
       </header>
       <div className="scroll transcript">
-        {session.firstLine ? (
+        {!talking && session.firstLine ? (
           <aside className="context">
             <p className="kicker">{ui.fromPractice}</p>
             <p>{session.firstLine}</p>
@@ -105,7 +125,7 @@ export function CoachScreen() {
                   </div>
                 </article>
               ) : null}
-              {message.nodeId === "e7" && session.pendingId === "e7" && !session.awaiting ? (
+              {!talking && message.nodeId === "e7" && pendingId === "e7" && !awaiting ? (
                 <button
                   className="btn primary set-action"
                   type="button"
@@ -117,7 +137,7 @@ export function CoachScreen() {
             </Fragment>
           );
         })}
-        {session.awaiting ? (
+        {awaiting ? (
           <article className="bubble ramindu typing" aria-live="polite">
             <p className="who">Ramindu</p>
             <p className="dots" aria-label="Ramindu is typing">
@@ -130,7 +150,7 @@ export function CoachScreen() {
         <div ref={endRef} />
       </div>
       <div className="dock">
-        {session.awaiting ? <p className="dock-note">Ramindu is replying</p> : null}
+        {awaiting ? <p className="dock-note">Ramindu is replying</p> : null}
         {dockChips.length > 0 ? (
           <>
             <p className="dock-label">{ui.kasunReplies}</p>
@@ -140,7 +160,7 @@ export function CoachScreen() {
                   key={chip.label}
                   className="chip"
                   type="button"
-                  onClick={() => answer(session.pendingId as string, index)}
+                  onClick={() => answer(pendingId as string, index)}
                 >
                   {chip.label}
                 </button>
@@ -148,7 +168,15 @@ export function CoachScreen() {
             </div>
           </>
         ) : null}
-        {chips.length === 0 && session.clock === "evening" && session.actionId ? (
+        {talking && chips.length === 0 && !awaiting ? (
+          <>
+            <p className="dock-note">{ui.talkDone}</p>
+            <Link className="btn ghost" href="/home">
+              {ui.backHome}
+            </Link>
+          </>
+        ) : null}
+        {!talking && chips.length === 0 && session.clock === "evening" && session.actionId ? (
           <>
             <p className="dock-note">{morningExists ? ui.morningSaved : ui.waiting}</p>
             <button
@@ -163,7 +191,7 @@ export function CoachScreen() {
             </button>
           </>
         ) : null}
-        {chips.length === 0 && session.clock === "morning" && !session.pendingId ? (
+        {!talking && chips.length === 0 && session.clock === "morning" && !pendingId ? (
           <>
             <p className="dock-note">{ui.actionSet}</p>
             <Link className="btn ghost" href="/home">

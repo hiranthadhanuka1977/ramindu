@@ -1,12 +1,13 @@
 "use client";
 
-import { ui } from "@/lib/content";
+import { practiceOpen, ui } from "@/lib/content";
 import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function HomeScreen() {
-  const { session, setClock, showAction } = useSession();
+  const router = useRouter();
+  const { session, setClock, showAction, enterMode } = useSession();
   const { home } = useScript();
   const started = session.messages.some((message) => message.speaker === "kasun");
   const block = !session.actionId
@@ -17,11 +18,10 @@ export function HomeScreen() {
       ? home.morning
       : home.after;
 
-  const primary = !started
-    ? home.talk
-    : session.clock === "evening" && session.actionId
-      ? home.review
-      : home.continue;
+  const openMode = (mode: "goal" | "talk") => {
+    enterMode(mode);
+    router.push("/coach");
+  };
 
   return (
     <section className="view">
@@ -48,6 +48,7 @@ export function HomeScreen() {
           ) : null}
         </div>
         <h1 className="display home-line">{block.line}</h1>
+        <Progress />
         <div className="brief">
           {session.burningMatter ? (
             <article className="story matter">
@@ -85,15 +86,132 @@ export function HomeScreen() {
             </button>
           ) : null}
         </div>
+        {session.modeChosen ? null : (
+          <div className="modes">
+            <p className="kicker">{ui.modesLead}</p>
+            <button className="mode goal" type="button" onClick={() => openMode("goal")}>
+              <span className="mode-bar" aria-hidden="true" />
+              <span className="mode-copy">
+                <strong>{ui.goalModeTitle}</strong>
+                <span className="mode-body">{ui.goalModeBody}</span>
+              </span>
+              <span className="mode-go" aria-hidden="true">
+                <Chevron />
+              </span>
+            </button>
+            <button className="mode talk" type="button" onClick={() => openMode("talk")}>
+              <span className="mode-bar" aria-hidden="true" />
+              <span className="mode-copy">
+                <strong>{ui.talkModeTitle}</strong>
+                <span className="mode-body">{ui.talkModeBody}</span>
+              </span>
+              <span className="mode-go" aria-hidden="true">
+                <Chevron />
+              </span>
+            </button>
+          </div>
+        )}
       </div>
-      <div className="dock">
-        <Link className="btn primary" href="/coach">
-          {primary}
-        </Link>
-        <Link className="btn ghost" href="/practice">
-          {home.practice}
-        </Link>
-      </div>
+      {session.modeChosen ? (
+        <div className="dock">
+          <button className="btn primary" type="button" onClick={() => router.push("/coach")}>
+            {started || session.talkMessages.length > 0 ? home.continue : home.talk}
+          </button>
+        </div>
+      ) : null}
     </section>
+  );
+}
+
+function Progress() {
+  const { session } = useSession();
+  const { practices } = useScript();
+  const cards = practices.cards.filter((card) => !card.locked);
+  const rows = cards.map((card) => {
+    const key = card.id as "bigger" | "barrier" | "standard" | "breaths";
+    const done = Boolean(session.practice[key]);
+    const open = practiceOpen(card.id, session);
+    return { id: card.id, title: card.title, done, open };
+  });
+  const doneCount = rows.filter((row) => row.done).length;
+  const total = rows.length;
+  const ratio = total === 0 ? 0 : doneCount / total;
+  const radius = 28;
+  const circumference = 2 * Math.PI * radius;
+  const filled = circumference * ratio;
+  const actionLabel = !session.actionId
+    ? ui.notYet
+    : session.actionStatus === "done"
+      ? ui.completed
+      : ui.notCompleted;
+
+  return (
+    <section className="progress" aria-label={ui.progress}>
+      <p className="kicker">{ui.progress}</p>
+      <div className="progress-board">
+        <div className="ring">
+          <svg viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r={radius} />
+            {filled > 0 ? (
+              <circle
+                className="ring-value"
+                cx="36"
+                cy="36"
+                r={radius}
+                strokeDasharray={`${filled} ${circumference - filled}`}
+              />
+            ) : null}
+          </svg>
+          <p>
+            <strong>{doneCount}</strong>
+            <span>
+              {ui.progressOf} {total}
+            </span>
+          </p>
+        </div>
+        <dl>
+          <div>
+            <dt>{ui.actionCard}</dt>
+            <dd>{actionLabel}</dd>
+          </div>
+          <div>
+            <dt>{ui.libraryTitle}</dt>
+            <dd>{session.library.length}</dd>
+          </div>
+          <div>
+            <dt>{ui.practices}</dt>
+            <dd>
+              {rows.filter((row) => row.open).length} {ui.progressOf} {total} open
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <ul className="progress-bars">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <span>{row.title}</span>
+            <span className="bar" aria-hidden="true">
+              <span className={row.done ? "is-done" : row.open ? "is-open" : ""} />
+            </span>
+            <span className="bar-label">{row.done ? ui.done : row.open ? ui.notCompleted : ui.locked}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M9 5l7 7-7 7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

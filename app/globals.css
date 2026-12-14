@@ -699,6 +699,143 @@ a {
   opacity: 0.55;
 }
 
+.standing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 28px;
+}
+
+.stand-board,
+.gift-board {
+  padding: 16px;
+  border-radius: 18px;
+  background: #221c18;
+}
+
+.stand-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.stand-score strong {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.stand-score span,
+.gift-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stand-band {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.stand-meter {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.stand-meter span {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(244, 239, 232, 0.12);
+}
+
+.stand-meter span.on {
+  background: var(--ember);
+}
+
+.stand-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #1c100c;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stand-next .kicker {
+  margin: 0;
+  color: var(--ember);
+}
+
+.stand-next strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.stand-held {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.gift-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.gift-head .kicker {
+  margin: 0;
+}
+
+.gift-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #1c100c;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gift-row .kicker {
+  margin: 0;
+  color: var(--ember);
+}
+
+.gift-row strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gift-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gift-row.is-next {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(244, 239, 232, 0.14);
+}
+
 .progress {
   margin: 0 0 28px;
 }

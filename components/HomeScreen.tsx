@@ -1,8 +1,9 @@
 "use client";
 
-import { practiceOpen, ui } from "@/lib/content";
+import { gifts, practiceOpen, ui } from "@/lib/content";
 import { useScript } from "@/lib/useScript";
-import { useSession } from "@/lib/session";
+import { useSession, type Session } from "@/lib/session";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function HomeScreen() {
@@ -48,6 +49,7 @@ export function HomeScreen() {
           ) : null}
         </div>
         <h1 className="display home-line">{block.line}</h1>
+        <Standing />
         <Progress />
         <div className="brief">
           {session.burningMatter ? (
@@ -120,6 +122,163 @@ export function HomeScreen() {
         </div>
       ) : null}
     </section>
+  );
+}
+
+const PRACTICE_KEYS = ["standard", "barrier", "bigger", "breaths"] as const;
+
+function commitmentScore(session: Session) {
+  const showedUp =
+    session.messages.some((message) => message.speaker === "kasun") ||
+    session.talkMessages.some((message) => message.speaker === "kasun");
+  const practicesDone = PRACTICE_KEYS.filter((key) => session.practice[key]).length;
+  return (
+    (showedUp ? 1 : 0) +
+    (session.standard ? 1 : 0) +
+    (session.actionId ? 1 : 0) +
+    (session.actionStatus === "done" ? 1 : 0) +
+    practicesDone
+  );
+}
+
+function commitmentBand(session: Session) {
+  const practicesDone = PRACTICE_KEYS.filter((key) => session.practice[key]).length;
+  const showedUp =
+    session.messages.some((message) => message.speaker === "kasun") ||
+    session.talkMessages.some((message) => message.speaker === "kasun");
+  if (practicesDone === PRACTICE_KEYS.length && session.actionStatus === "done") return ui.commitmentDone;
+  if (practicesDone > 0) return ui.commitmentPractice;
+  if (session.actionStatus === "done") return ui.commitmentKept;
+  if (session.actionId) return ui.commitmentNamed;
+  if (session.standard) return ui.commitmentStandard;
+  if (showedUp) return ui.commitmentPresent;
+  return ui.commitmentPledge;
+}
+
+function Standing() {
+  const router = useRouter();
+  const { session, setClock, showAction, enterMode } = useSession();
+  const { practices, actions } = useScript();
+  const cards = practices.cards.filter((card) => !card.locked);
+  const openPractice = cards.find((card) => {
+    const key = card.id as (typeof PRACTICE_KEYS)[number];
+    return practiceOpen(card.id, session) && !session.practice[key];
+  });
+  const goalStarted = session.messages.some((message) => message.speaker === "kasun");
+  const talkDone = session.talkMessages.some((message) => message.nodeId === "t5" || message.nodeId === "t7");
+  const morningStarted = session.messages.some((message) => message.nodeId === "m1");
+  const score = commitmentScore(session);
+  const received = gifts.items.filter((item) => session.library.includes(item.id));
+  const lastGift = received.at(-1) ?? null;
+  const nextGift = gifts.items.find((item) => !session.library.includes(item.id)) ?? null;
+  const nextPractice = nextGift ? cards.find((card) => card.id === nextGift.id) : undefined;
+
+  const goGoal = () => {
+    enterMode("goal");
+    router.push("/coach");
+  };
+
+  let next: { title: string; run: () => void } | null = null;
+  if (session.actionId && session.actionStatus !== "done") {
+    const actionId = session.actionId;
+    next = {
+      title: actions[actionId]?.title ?? ui.nextDo,
+      run: () => showAction(actionId),
+    };
+  } else if (session.actionId && session.actionStatus === "done" && !morningStarted) {
+    next = {
+      title: ui.nextMorning,
+      run: () => {
+        enterMode("goal");
+        setClock("morning");
+        router.push("/coach");
+      },
+    };
+  } else if (openPractice) {
+    const practice = openPractice;
+    next = {
+      title: practice.title,
+      run: () => router.push(`/practice/${practice.id}`),
+    };
+  } else if (!goalStarted && session.mode === "talk" && !talkDone) {
+    next = {
+      title: ui.nextTalk,
+      run: () => {
+        enterMode("talk");
+        router.push("/coach");
+      },
+    };
+  } else if (!goalStarted) {
+    next = { title: ui.nextMeet, run: goGoal };
+  } else if (!session.standard) {
+    next = { title: ui.nextStandard, run: goGoal };
+  } else if (!session.actionId) {
+    next = { title: ui.nextAction, run: goGoal };
+  } else if (session.mode === "talk" && !talkDone) {
+    next = {
+      title: ui.nextTalk,
+      run: () => {
+        enterMode("talk");
+        router.push("/coach");
+      },
+    };
+  }
+
+  return (
+    <div className="standing">
+      <section className="stand-board" aria-label={ui.commitment}>
+        <p className="kicker">{ui.commitment}</p>
+        <p className="stand-score">
+          <strong>{score}</strong>
+          <span>
+            {ui.progressOf} {PRACTICE_KEYS.length + 4}
+          </span>
+        </p>
+        <p className="stand-band">{commitmentBand(session)}</p>
+        <div className="stand-meter" aria-hidden="true">
+          {Array.from({ length: PRACTICE_KEYS.length + 4 }, (_, index) => (
+            <span key={index} className={index < score ? "on" : ""} />
+          ))}
+        </div>
+        {next ? (
+          <button className="stand-next" type="button" onClick={next.run}>
+            <span className="kicker">{ui.commitmentNext}</span>
+            <strong>{next.title}</strong>
+          </button>
+        ) : (
+          <p className="stand-held">{ui.commitmentHeld}</p>
+        )}
+      </section>
+      <section className="gift-board" aria-label={ui.giftsTitle}>
+        <div className="gift-head">
+          <p className="kicker">{ui.giftsTitle}</p>
+          <p className="gift-count">
+            {received.length} {received.length === 1 ? ui.giftOne : ui.giftMany}
+          </p>
+        </div>
+        {lastGift ? (
+          <Link className="gift-row" href="/library">
+            <span className="kicker">{ui.giftLast}</span>
+            <strong>{lastGift.title}</strong>
+            <span className="gift-meta">{lastGift.duration}</span>
+          </Link>
+        ) : null}
+        {nextGift ? (
+          <button
+            className="gift-row is-next"
+            type="button"
+            onClick={() => {
+              if (practiceOpen(nextGift.id, session)) router.push(`/practice/${nextGift.id}`);
+              else goGoal();
+            }}
+          >
+            <span className="kicker">{ui.giftNext}</span>
+            <strong>{nextGift.title}</strong>
+            <span className="gift-meta">{nextPractice?.title ?? nextGift.duration}</span>
+          </button>
+        ) : null}
+      </section>
+    </div>
   );
 }
 

@@ -88,31 +88,6 @@ export function HomeScreen() {
             </button>
           ) : null}
         </div>
-        {session.modeChosen ? null : (
-          <div className="modes">
-            <p className="kicker">{ui.modesLead}</p>
-            <button className="mode goal" type="button" onClick={() => openMode("goal")}>
-              <span className="mode-bar" aria-hidden="true" />
-              <span className="mode-copy">
-                <strong>{ui.goalModeTitle}</strong>
-                <span className="mode-body">{ui.goalModeBody}</span>
-              </span>
-              <span className="mode-go" aria-hidden="true">
-                <Chevron />
-              </span>
-            </button>
-            <button className="mode talk" type="button" onClick={() => openMode("talk")}>
-              <span className="mode-bar" aria-hidden="true" />
-              <span className="mode-copy">
-                <strong>{ui.talkModeTitle}</strong>
-                <span className="mode-body">{ui.talkModeBody}</span>
-              </span>
-              <span className="mode-go" aria-hidden="true">
-                <Chevron />
-              </span>
-            </button>
-          </div>
-        )}
       </div>
       {session.modeChosen ? (
         <div className="dock">
@@ -120,7 +95,31 @@ export function HomeScreen() {
             {started || session.talkMessages.length > 0 ? home.continue : home.talk}
           </button>
         </div>
-      ) : null}
+      ) : (
+        <div className="dock modes">
+          <p className="kicker">{ui.modesLead}</p>
+          <button className="mode goal" type="button" onClick={() => openMode("goal")}>
+            <span className="mode-bar" aria-hidden="true" />
+            <span className="mode-copy">
+              <strong>{ui.goalModeTitle}</strong>
+              <span className="mode-body">{ui.goalModeBody}</span>
+            </span>
+            <span className="mode-go" aria-hidden="true">
+              <Chevron />
+            </span>
+          </button>
+          <button className="mode talk" type="button" onClick={() => openMode("talk")}>
+            <span className="mode-bar" aria-hidden="true" />
+            <span className="mode-copy">
+              <strong>{ui.talkModeTitle}</strong>
+              <span className="mode-body">{ui.talkModeBody}</span>
+            </span>
+            <span className="mode-go" aria-hidden="true">
+              <Chevron />
+            </span>
+          </button>
+        </div>
+      )}
     </section>
   );
 }

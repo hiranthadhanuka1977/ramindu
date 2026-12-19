@@ -1,17 +1,57 @@
 {
-  "kicker": "Event",
-  "title": "Free introductory session",
-  "date": "Sunday, 22 February 2026",
-  "time": "1 hour",
-  "venue": "Venue not listed on the public notice",
-  "price": "Free",
-  "seats": "Limited seats",
-  "photo": "/images/page-header-peak.jpg",
-  "photoAlt": "Ramindu Randeni",
-  "summary": "A one-hour session Ramindu hosted, free to attend, before the one-day business seminar.",
-  "details": [
-    "Free to attend.",
-    "One hour, with limited seats.",
-    "He hosted it so people could hear the seminar before deciding to go further."
+  "items": [
+    {
+      "id": "intro",
+      "kicker": "Event",
+      "title": "Free introductory session",
+      "date": "Sunday, 22 February 2026",
+      "time": "1 hour",
+      "venue": "Venue not listed on the public notice",
+      "price": "Free",
+      "photo": "/images/page-header-peak.jpg",
+      "photoAlt": "Ramindu Randeni",
+      "photoPosition": "36% 8%",
+      "summary": "A one-hour session Ramindu hosted, free to attend, before the one-day business seminar.",
+      "details": [
+        "Free to attend.",
+        "One hour, with limited seats.",
+        "He hosted it so people could hear the seminar before deciding to go further."
+      ]
+    },
+    {
+      "id": "momentum",
+      "kicker": "Talk",
+      "title": "MOMENTUM",
+      "date": "Sunday, 18 January 2026",
+      "time": "30 minutes",
+      "venue": "Cinnamon Grand, Colombo",
+      "host": "Union Assurance",
+      "photo": "/images/page-header-peak.jpg",
+      "photoAlt": "Ramindu Randeni",
+      "photoPosition": "62% 18%",
+      "summary": "A 30-minute talk Ramindu gave at Union Assurance MOMENTUM, on creating results in sales and in any committed endeavour.",
+      "details": [
+        "Hosted by Union Assurance.",
+        "Held at Cinnamon Grand, Colombo.",
+        "He spoke on elements he uses to create results in sales and in any committed endeavour."
+      ]
+    },
+    {
+      "id": "nitc",
+      "kicker": "Keynote",
+      "title": "$55bn Mindset",
+      "date": "Thursday, 12 October 2023",
+      "venue": "Shangri-La Hotel, Colombo",
+      "host": "National IT Conference",
+      "photo": "/images/page-header-peak.jpg",
+      "photoAlt": "Ramindu Randeni",
+      "photoPosition": "48% 12%",
+      "summary": "The keynote Ramindu delivered at the National IT Conference 2023.",
+      "details": [
+        "National IT Conference, Shangri-La Hotel, Colombo.",
+        "The talk is titled $55bn Mindset.",
+        "The full speech is in the Library."
+      ]
+    }
   ]
 }

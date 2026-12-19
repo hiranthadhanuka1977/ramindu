@@ -1,10 +1,10 @@
 "use client";
 
+import { EventCarousel } from "@/components/EventCarousel";
 import { ShortsPlayer, type Short } from "@/components/ShortsPlayer";
-import { event, shorts, ui } from "@/lib/content";
+import { shorts, ui } from "@/lib/content";
 import { useScript } from "@/lib/useScript";
 import { useSession } from "@/lib/session";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -82,19 +82,8 @@ export function HomeScreen() {
     <section className="view">
       <div className="scroll home-feed" ref={feedRef} onScroll={onFeedScroll}>
         <div className="home-banner">
-          <Link className="event-banner" href="/event">
-            <img src={event.photo} alt="" />
-            <span className="event-banner-copy">
-              <span className="event-banner-top">
-                <span className="kicker">{event.kicker}</span>
-                <span className="event-free">{event.price}</span>
-              </span>
-              <strong>{event.title}</strong>
-              <span>{event.date}</span>
-              <span>{event.time}</span>
-              <span>{event.venue}</span>
-            </span>
-          </Link>
+          <EventCarousel />
+          <h2 className="home-inspire">{shorts.inspire}</h2>
         </div>
         <button className="home-short" type="button" ref={shortRef} onClick={openShort}>
           <video src={lead.src} muted loop playsInline preload="metadata" />

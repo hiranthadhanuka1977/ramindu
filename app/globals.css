@@ -709,18 +709,68 @@ a {
 }
 
 .home-feed {
-  padding: 8px 0 0;
+  padding: 0;
   container-type: size;
   scroll-snap-type: y mandatory;
 }
 
 .home-banner {
-  padding: 0 22px 12px;
+  padding: 0 0 12px;
   scroll-snap-align: start;
 }
 
-.home-banner .event-banner {
+.home-inspire {
+  margin: 14px 22px 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.event-carousel {
+  position: relative;
+}
+
+.event-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.event-track::-webkit-scrollbar {
+  display: none;
+}
+
+.event-track .event-banner {
+  flex: 0 0 100%;
   margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.event-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 0 0;
+}
+
+.event-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(244, 239, 232, 0.28);
+  cursor: pointer;
+}
+
+.event-dot.is-on {
+  width: 18px;
+  background: var(--ember);
 }
 
 .home-short {
@@ -777,9 +827,9 @@ a {
   position: relative;
   display: block;
   min-height: 240px;
-  margin: 0 0 16px;
+  margin: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 0;
   background: #221c18;
   color: #f7f2eb;
   text-decoration: none;
@@ -818,8 +868,8 @@ a {
   justify-content: flex-end;
   gap: 4px;
   min-height: 240px;
-  max-width: 72%;
-  padding: 16px;
+  max-width: 78%;
+  padding: 18px 22px 16px;
 }
 
 .event-banner-top {

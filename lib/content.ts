@@ -58,7 +58,12 @@ export const links = linksJson;
 export const practices = practicesJson;
 export const gifts = giftsJson;
 export const shorts = shortsJson;
-export const event = eventJson;
+export type EventItem = (typeof eventJson.items)[number];
+export const events = eventJson.items as EventItem[];
+export const event = events[0];
+export function eventById(id: string) {
+  return events.find((item) => item.id === id);
+}
 export const library = libraryJson;
 export const actions = actionsJson as Record<string, Action>;
 

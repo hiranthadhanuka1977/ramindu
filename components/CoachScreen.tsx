@@ -1,11 +1,12 @@
 "use client";
 
-import { phaseOf, talkCoach, ui, type Script } from "@/lib/content";
+import { phaseOf, shorts, talkCoach, ui, type Script } from "@/lib/content";
 import { primeSpeech, speakRamindu, stopSpeech } from "@/lib/speak";
+import { ShortsPlayer, ShortThumb, type Short } from "@/components/ShortsPlayer";
 import { useScript } from "@/lib/useScript";
 import { useSession, type Message } from "@/lib/session";
 import Link from "next/link";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 export function CoachScreen() {
   const { session, chooseChip, setClock, showAction, enterMode } = useSession();
@@ -15,9 +16,18 @@ export function CoachScreen() {
   const awaiting = talking ? session.talkAwaiting : session.awaiting;
   const pendingId = talking ? session.talkPendingId : session.pendingId;
   const endRef = useRef<HTMLDivElement>(null);
+  const [openShort, setOpenShort] = useState<string | null>(null);
   const visible = (talking ? session.talkMessages : session.messages).filter((message) =>
     talking || session.clock === "morning" ? true : message.phase === "evening",
   );
+  const reel = visible
+    .flatMap((message) => {
+      if (message.speaker === "kasun" || !message.nodeId) return [];
+      const shortId = coach.nodes[message.nodeId]?.short;
+      const short = shorts.items.find((item) => item.id === shortId);
+      return short ? [short] : [];
+    })
+    .filter((short, index, list) => list.findIndex((item) => item.id === short.id) === index);
   const pending = pendingId ? coach.nodes[pendingId] : null;
   const chips =
     pendingId && pending && (talking || phaseOf(pendingId) === session.clock)
@@ -116,6 +126,15 @@ export function CoachScreen() {
                   <p>{message.text}</p>
                 </article>
               )}
+              {message.speaker !== "kasun" && message.nodeId && coach.nodes[message.nodeId]?.short ? (
+                <ShortForNode
+                  shortId={coach.nodes[message.nodeId].short as string}
+                  onOpen={(id) => {
+                    stopSpeech();
+                    setOpenShort(id);
+                  }}
+                />
+              ) : null}
               {standard ? (
                 <article className="standard-mark">
                   <img src="/images/standard.jpg" alt="" />
@@ -149,6 +168,7 @@ export function CoachScreen() {
         ) : null}
         <div ref={endRef} />
       </div>
+      {openShort ? <ShortsPlayer reel={reel} startId={openShort} onClose={() => setOpenShort(null)} /> : null}
       <div className="dock">
         {awaiting ? <p className="dock-note">Ramindu is replying</p> : null}
         {dockChips.length > 0 ? (
@@ -206,6 +226,12 @@ export function CoachScreen() {
 
 function actionChipIndex(coach: Script["coach"], nodeId: string) {
   return coach.nodes[nodeId]?.chips?.findIndex((chip) => chip.setAction === "lines") ?? -1;
+}
+
+function ShortForNode({ shortId, onOpen }: { shortId: string; onOpen: (id: string) => void }) {
+  const short = shorts.items.find((item) => item.id === shortId) as Short | undefined;
+  if (!short) return null;
+  return <ShortThumb short={short} onOpen={() => onOpen(short.id)} />;
 }
 
 function isInlineAction(pendingId: string | null, chip: { setAction?: string }) {

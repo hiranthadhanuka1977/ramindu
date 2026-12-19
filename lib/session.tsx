@@ -55,6 +55,8 @@ export type PracticeNotice = {
 
 export type SessionMode = "goal" | "talk";
 
+export type ShortVote = "up" | "down";
+
 export type Session = {
   committed: boolean;
   mode: SessionMode;
@@ -76,6 +78,7 @@ export type Session = {
   library: string[];
   notices: PracticeNotice[];
   knownPractices: string[];
+  shortVotes: Record<string, ShortVote>;
 };
 
 const emptyPractice: PracticeFlags = {
@@ -106,6 +109,7 @@ export const initialSession: Session = {
   library: [],
   notices: [],
   knownPractices: [],
+  shortVotes: {},
 };
 
 const KEY = "ramindu-ai-v1";
@@ -135,6 +139,7 @@ type SessionApi = {
   dismissGift: () => void;
   markNoticesRead: () => void;
   markActionDone: () => void;
+  voteShort: (id: string, vote: ShortVote) => void;
   showAction: (actionId: string) => void;
   hideAction: () => void;
 };
@@ -162,6 +167,15 @@ function actionableOpen(session: {
   return practices.cards
     .filter((card) => !card.locked && practiceOpen(card.id, session))
     .map((card) => card.id);
+}
+
+function readVotes(value: unknown): Record<string, ShortVote> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const votes: Record<string, ShortVote> = {};
+  for (const [id, vote] of Object.entries(value as Record<string, unknown>)) {
+    if (vote === "up" || vote === "down") votes[id] = vote;
+  }
+  return votes;
 }
 
 function readNotices(value: unknown): PracticeNotice[] {
@@ -195,6 +209,7 @@ function hydrate(raw: string): Session {
     awaiting: readAwaiting(parsed.awaiting),
     notices: [],
     knownPractices: [],
+    shortVotes: readVotes(parsed.shortVotes),
   };
   const open = actionableOpen(session);
   const storedKnown = Array.isArray(parsed.knownPractices)
@@ -553,6 +568,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession((current) => ({ ...current, actionStatus: "done" }));
   };
 
+  const voteShort = (id: string, vote: ShortVote) => {
+    setSession((current) => {
+      const shortVotes = { ...current.shortVotes };
+      if (shortVotes[id] === vote) delete shortVotes[id];
+      else shortVotes[id] = vote;
+      return { ...current, shortVotes };
+    });
+  };
+
   const value: SessionApi = {
     ready,
     sessionReady: boundEmail !== undefined && (email ?? null) === boundEmail,
@@ -571,6 +595,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     dismissGift,
     markNoticesRead,
     markActionDone,
+    voteShort,
     showAction: setOpenActionId,
     hideAction: () => setOpenActionId(null),
   };

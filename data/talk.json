@@ -3,6 +3,7 @@
   "morningStart": "t1",
   "nodes": {
     "t1": {
+      "short": "mind",
       "text": "{name}. No task in this room. What is actually on you?",
       "chips": [
         {
@@ -16,6 +17,7 @@
       ]
     },
     "t2a": {
+      "short": "wait",
       "text": "Do not hand me the whole year. What is the piece in front of you today?",
       "chips": [
         {
@@ -25,6 +27,7 @@
       ]
     },
     "t2b": {
+      "short": "wait",
       "text": "Tired is telling you something. What are you still carrying that could wait, or be held by someone else?",
       "chips": [
         {
@@ -34,6 +37,7 @@
       ]
     },
     "t3": {
+      "short": "standard",
       "text": "You get what you tolerate. You have been tolerating this. Say the sentence you have been avoiding.",
       "chips": [
         {
@@ -47,6 +51,7 @@
       ]
     },
     "t4": {
+      "short": "piece",
       "text": "That is enough to hear yourself. You are bigger than this circumstance. We can stop here, or stay a little longer.",
       "chips": [
         {
@@ -60,9 +65,11 @@
       ]
     },
     "t5": {
+      "short": "morning",
       "text": "Good. Leave it in this conversation. When you want a task, that is the other door."
     },
     "t6": {
+      "short": "leave",
       "text": "Then one question. If you trusted that you are not the only one who can hold it, what would you put down first?",
       "chips": [
         {
@@ -72,6 +79,7 @@
       ]
     },
     "t7": {
+      "short": "morning",
       "text": "Remember that. You do not have to turn it into a performance tonight."
     }
   }

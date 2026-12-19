@@ -1,6 +1,7 @@
 "use client";
 
 import authCopy from "@/data/auth.json";
+import { StatusBoard } from "@/components/StatusBoard";
 import { links, practiceOpen, ui } from "@/lib/content";
 import { useAuth } from "@/lib/auth";
 import { useScript } from "@/lib/useScript";
@@ -21,6 +22,7 @@ export function YouScreen() {
         <h1 className="screen-title">{profile.name}</h1>
       </header>
       <div className="scroll pad">
+        <StatusBoard />
         <p className="note">{profile.fiction}</p>
         <dl className="record">
           <div>

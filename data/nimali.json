@@ -21,11 +21,11 @@
   "home": {
     "before": {
       "kicker": "This evening",
-      "line": "The commitment is done. The burning matter is not."
+      "line": "The commitment is done. What is on your mind is not yet named."
     },
     "mid": {
       "kicker": "This evening",
-      "line": "Stay with the burning matter until it is an action."
+      "line": "Stay with the symptoms until there is a way through."
     },
     "after": {
       "kicker": "This evening",
@@ -41,7 +41,7 @@
     "practice": "Practices",
     "seeMorning": "See tomorrow morning",
     "backEvening": "Back to this evening",
-    "burning": "Burning matter",
+    "burning": "The case",
     "standard": "Standard",
     "action": "Open action",
     "actionDone": "Action done"

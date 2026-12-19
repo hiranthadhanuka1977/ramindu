@@ -3,61 +3,127 @@
   "morningStart": "m1",
   "nodes": {
     "e1": {
-      "text": "Nimali. Before I give you anything, tell me the result you are not getting.",
+      "short": "mind",
+      "text": "Nimali. Before I offer a way through, tell me what is on your mind. Not the plan. What is happening?",
       "chips": [
         {
-          "label": "The buyer's orders have slipped for a year.",
-          "goto": "e2",
+          "label": "Buyer orders are leaving late, and they are noticing.",
+          "goto": "e2a",
           "set": {
-            "burningMatter": "The buyer's orders have slipped for a year."
+            "burningMatter": "Buyer orders are leaving late, and they are noticing."
+          }
+        },
+        {
+          "label": "I cannot get off the packing floor.",
+          "goto": "e2b",
+          "set": {
+            "burningMatter": "I cannot get off the packing floor."
           }
         }
       ]
     },
-    "e2": {
-      "text": "A year is a long time to call it the market. What are you still doing that someone in the firm should own?",
+    "e2a": {
+      "short": "wait",
+      "text": "Late orders are the symptom you can see. What else is true while those orders slip?",
       "chips": [
         {
-          "label": "I still sign every serious shipment myself.",
-          "goto": "e3"
+          "label": "I am still there for the last signature.",
+          "goto": "e3",
+          "set": {
+            "burningMatter": "Orders are leaving late. I am still there for the last signature."
+          }
+        },
+        {
+          "label": "The floor waits until I walk in.",
+          "goto": "e3",
+          "set": {
+            "burningMatter": "Orders are leaving late. The floor waits until I walk in."
+          }
+        }
+      ]
+    },
+    "e2b": {
+      "short": "wait",
+      "text": "Staying on the floor is one symptom. What is it doing to the orders?",
+      "chips": [
+        {
+          "label": "Shipments leave late, and buyers chase them.",
+          "goto": "e3",
+          "set": {
+            "burningMatter": "I cannot leave the floor. Shipments leave late, and buyers chase them."
+          }
+        },
+        {
+          "label": "I sign, and the next order still waits for me.",
+          "goto": "e3",
+          "set": {
+            "burningMatter": "I cannot leave the floor. I sign, and the next order still waits for me."
+          }
         }
       ]
     },
     "e3": {
-      "text": "Then the buyer is not your ceiling. You are. An owner who will not release the signature trains the floor to wait. What have you been tolerating?",
+      "short": "wait",
+      "text": "So the orders are late, and the floor will not move without you. What do you do when a serious order is packed?",
       "chips": [
         {
-          "label": "That I am the only one who can sign a serious order.",
+          "label": "I walk back and sign it myself.",
           "goto": "e4",
           "set": {
-            "standard": "I am not the only one who can sign a serious order."
+            "burningMatter": "Orders are late. The floor waits. I walk back and sign the serious orders myself."
           }
         }
       ]
     },
     "e4": {
-      "text": "That belief feels like a standard. It is a ceiling. If you stepped back and the shipment went out, what are you afraid would happen?",
+      "text": "You have lived with this for a year. What have you already tried?",
       "chips": [
         {
-          "label": "The buyer would taste the drop, and they would leave.",
-          "goto": "e5"
+          "label": "I told them to check twice. It still comes back to me.",
+          "goto": "e5",
+          "set": {
+            "burningMatter": "Orders are late. The floor waits. I asked for a second check. It still comes back to my signature."
+          }
+        },
+        {
+          "label": "I left early once. I came back and signed it.",
+          "goto": "e5",
+          "set": {
+            "burningMatter": "Orders are late. The floor waits. I left once, then came back and signed it."
+          }
         }
       ]
     },
     "e5": {
-      "text": "So the invisible barrier is not a skill gap on the floor. It is this: if I am not the last signature, the standard dies. Who is closest to holding one buyer without you?",
+      "short": "standard",
+      "text": "Here is the case. Orders slip. The floor waits. You have already tried to fix the checking, and it still returns to your signature. The barrier is not a skill gap on the floor. It is this: if I am not the last signature, the standard dies. Who is closest to holding one buyer without you?",
       "chips": [
         {
           "label": "Ruwan. He already runs the packing floor.",
+          "goto": "d1",
+          "set": {
+            "belief": "If I am not the last signature, the standard dies.",
+            "standard": "I am not the only one who can sign a serious order."
+          }
+        }
+      ]
+    },
+    "d1": {
+      "short": "piece",
+      "text": "You have named the symptoms. Now the destination. Where do you want this firm to get to?",
+      "chips": [
+        {
+          "label": "Orders leave on time, and I am not the last signature.",
           "goto": "e6",
           "set": {
-            "belief": "If I am not the last signature, the standard dies."
+            "burningMatter": "Orders slip and the floor waits for my signature. I want orders to leave on time, and I do not want to be the last signature."
           }
         }
       ]
     },
     "e6": {
-      "text": "We do not fix a year of slipped orders this week. We take the next piece. The next order that is packed and checked leaves on Ruwan's release. Put it in his hand. Leave the floor before it is sealed. Do not walk back to sign it. How will you know you did it?",
+      "short": "piece",
+      "text": "That is where you are going. The way there is not another checklist. You already asked them to check twice. The way there is one shipment that leaves without your signature. The next packed order leaves on Ruwan's release. Put it in his hand. Leave the floor before it is sealed. Do not walk back. How will you know you did it?",
       "chips": [
         {
           "label": "That shipment leaves, and my signature is not on it.",
@@ -66,6 +132,7 @@
       ]
     },
     "e7": {
+      "short": "leave",
       "text": "That is the action. I will ask you in the morning whether it left without you. Not the order book. The shipment.",
       "chips": [
         {
@@ -73,12 +140,13 @@
           "goto": null,
           "setAction": "lines",
           "set": {
-            "burningMatter": "The buyer's orders have slipped for a year because I am still the last signature."
+            "burningMatter": "Orders slip and the floor waits for my signature. Checking twice did not move it. I want orders to leave on time, without me as the last signature."
           }
         }
       ]
     },
     "m1": {
+      "short": "morning",
       "text": "Morning. Did that shipment leave without your signature, or did you walk back and sign it?",
       "chips": [
         {
@@ -111,6 +179,7 @@
       ]
     },
     "m3b": {
+      "short": "leave",
       "text": "Say that, and leave the floor. We will track whether you stayed out. You are bigger than this slip. Act like it on one shipment, not in the whole firm.",
       "chips": [
         {

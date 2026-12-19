@@ -1,14 +1,16 @@
 "use client";
 
-import { gifts, practiceOpen, ui } from "@/lib/content";
+import { ShortsPlayer, type Short } from "@/components/ShortsPlayer";
+import { event, shorts, ui } from "@/lib/content";
 import { useScript } from "@/lib/useScript";
-import { useSession, type Session } from "@/lib/session";
+import { useSession } from "@/lib/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 export function HomeScreen() {
   const router = useRouter();
-  const { session, setClock, showAction, enterMode } = useSession();
+  const { session, setClock, enterMode } = useSession();
   const { home } = useScript();
   const started = session.messages.some((message) => message.speaker === "kasun");
   const block = !session.actionId
@@ -18,85 +20,93 @@ export function HomeScreen() {
     : session.clock === "morning"
       ? home.morning
       : home.after;
+  const lead = shorts.items[0] as Short;
+  const feedRef = useRef<HTMLDivElement>(null);
+  const shortRef = useRef<HTMLButtonElement>(null);
+  const holdOpen = useRef(false);
+  const [watching, setWatching] = useState(false);
 
   const openMode = (mode: "goal" | "talk") => {
     enterMode(mode);
     router.push("/coach");
   };
 
+  const openShort = () => {
+    holdOpen.current = true;
+    setWatching(true);
+  };
+
+  const closeShort = () => {
+    setWatching(false);
+    holdOpen.current = true;
+    feedRef.current?.scrollTo({ top: 0 });
+    requestAnimationFrame(() => {
+      if ((feedRef.current?.scrollTop ?? 0) <= 16) holdOpen.current = false;
+    });
+  };
+
+  const onFeedScroll = () => {
+    const feed = feedRef.current;
+    const card = shortRef.current;
+    if (!feed || !card || watching) return;
+    if (holdOpen.current) {
+      if (feed.scrollTop <= 16) holdOpen.current = false;
+      return;
+    }
+    const feedTop = feed.getBoundingClientRect().top;
+    const cardTop = card.getBoundingClientRect().top;
+    if (feed.scrollTop > 48 && cardTop <= feedTop + 16) openShort();
+  };
+
+  useEffect(() => {
+    const video = shortRef.current?.querySelector("video");
+    if (!video) return;
+    video.pause();
+    if (!watching) video.currentTime = 0;
+  }, [watching]);
+
   return (
     <section className="view">
-      <div className="scroll pad">
-        <div className="home-head">
-          <p className="kicker">{block.kicker}</p>
-          {session.actionId ? (
-            <div className="when" role="group" aria-label="When">
-              <button
-                type="button"
-                className={session.clock === "evening" ? "on" : ""}
-                onClick={() => setClock("evening")}
-              >
-                Evening
-              </button>
-              <button
-                type="button"
-                className={session.clock === "morning" ? "on" : ""}
-                onClick={() => setClock("morning")}
-              >
-                Morning
-              </button>
-            </div>
-          ) : null}
-        </div>
-        <h1 className="display home-line">{block.line}</h1>
-        <Standing />
-        <Progress />
-        <div className="brief">
-          {session.burningMatter ? (
-            <article className="story matter">
-              <img src="/images/burning-matter.jpg" alt="" />
-              <div className="copy">
-                <p className="brief-label">{home.burning}</p>
-                <p className="brief-text">{session.burningMatter}</p>
-              </div>
-            </article>
-          ) : null}
-          {session.standard ? (
-            <article className="story standard">
-              <img src="/images/standard.jpg" alt="" />
-              <div className="copy">
-                <p className="brief-label">{home.standard}</p>
-                <p className="brief-text">{session.standard}</p>
-              </div>
-            </article>
-          ) : null}
-          {session.actionId ? (
-            <button
-              className={session.actionStatus === "done" ? "task is-done" : "task is-open"}
-              type="button"
-              onClick={() => showAction(session.actionId as string)}
-            >
-              <span className="task-mark" aria-hidden="true" />
-              <span className="task-copy">
-                <span className="task-status">
-                  {session.actionStatus === "done" ? ui.completed : ui.notCompleted}
-                </span>
-                <span className="task-title">
-                  {session.messages.find((message) => message.actionId === session.actionId)?.text}
-                </span>
+      <div className="scroll home-feed" ref={feedRef} onScroll={onFeedScroll}>
+        <div className="home-banner">
+          <Link className="event-banner" href="/event">
+            <img src={event.photo} alt="" />
+            <span className="event-banner-copy">
+              <span className="event-banner-top">
+                <span className="kicker">{event.kicker}</span>
+                <span className="event-free">{event.price}</span>
               </span>
-            </button>
-          ) : null}
+              <strong>{event.title}</strong>
+              <span>{event.date}</span>
+              <span>{event.time}</span>
+              <span>{event.venue}</span>
+            </span>
+          </Link>
         </div>
+        <button className="home-short" type="button" ref={shortRef} onClick={openShort}>
+          <video src={lead.src} muted loop playsInline preload="metadata" />
+          <span className="clip-veil" />
+          <span className="clip-time">{lead.duration}</span>
+          <span className="home-short-copy">
+            <span className="kicker accent">{shorts.kicker}</span>
+            <strong>{lead.title}</strong>
+            <span>{shorts.homeHint}</span>
+          </span>
+        </button>
       </div>
+      {watching ? (
+        <ShortsPlayer reel={shorts.items as Short[]} startId={lead.id} onClose={closeShort} />
+      ) : null}
       {session.modeChosen ? (
         <div className="dock">
+          <HomeLead block={block} showWhen={Boolean(session.actionId)} clock={session.clock} onClock={setClock} />
           <button className="btn primary" type="button" onClick={() => router.push("/coach")}>
             {started || session.talkMessages.length > 0 ? home.continue : home.talk}
           </button>
         </div>
       ) : (
         <div className="dock modes">
+          <HomeLead block={block} showWhen={Boolean(session.actionId)} clock={session.clock} onClock={setClock} />
           <p className="kicker">{ui.modesLead}</p>
           <button className="mode goal" type="button" onClick={() => openMode("goal")}>
             <span className="mode-bar" aria-hidden="true" />
@@ -124,238 +134,42 @@ export function HomeScreen() {
   );
 }
 
-const PRACTICE_KEYS = ["standard", "barrier", "bigger", "breaths"] as const;
-
-function commitmentScore(session: Session) {
-  const showedUp =
-    session.messages.some((message) => message.speaker === "kasun") ||
-    session.talkMessages.some((message) => message.speaker === "kasun");
-  const practicesDone = PRACTICE_KEYS.filter((key) => session.practice[key]).length;
+function HomeLead({
+  block,
+  showWhen,
+  clock,
+  onClock,
+}: {
+  block: { kicker: string; line: string };
+  showWhen: boolean;
+  clock: "evening" | "morning";
+  onClock: (clock: "evening" | "morning") => void;
+}) {
   return (
-    (showedUp ? 1 : 0) +
-    (session.standard ? 1 : 0) +
-    (session.actionId ? 1 : 0) +
-    (session.actionStatus === "done" ? 1 : 0) +
-    practicesDone
-  );
-}
-
-function commitmentBand(session: Session) {
-  const practicesDone = PRACTICE_KEYS.filter((key) => session.practice[key]).length;
-  const showedUp =
-    session.messages.some((message) => message.speaker === "kasun") ||
-    session.talkMessages.some((message) => message.speaker === "kasun");
-  if (practicesDone === PRACTICE_KEYS.length && session.actionStatus === "done") return ui.commitmentDone;
-  if (practicesDone > 0) return ui.commitmentPractice;
-  if (session.actionStatus === "done") return ui.commitmentKept;
-  if (session.actionId) return ui.commitmentNamed;
-  if (session.standard) return ui.commitmentStandard;
-  if (showedUp) return ui.commitmentPresent;
-  return ui.commitmentPledge;
-}
-
-function Standing() {
-  const router = useRouter();
-  const { session, setClock, showAction, enterMode } = useSession();
-  const { practices, actions } = useScript();
-  const cards = practices.cards.filter((card) => !card.locked);
-  const openPractice = cards.find((card) => {
-    const key = card.id as (typeof PRACTICE_KEYS)[number];
-    return practiceOpen(card.id, session) && !session.practice[key];
-  });
-  const goalStarted = session.messages.some((message) => message.speaker === "kasun");
-  const talkDone = session.talkMessages.some((message) => message.nodeId === "t5" || message.nodeId === "t7");
-  const morningStarted = session.messages.some((message) => message.nodeId === "m1");
-  const score = commitmentScore(session);
-  const received = gifts.items.filter((item) => session.library.includes(item.id));
-  const lastGift = received.at(-1) ?? null;
-  const nextGift = gifts.items.find((item) => !session.library.includes(item.id)) ?? null;
-  const nextPractice = nextGift ? cards.find((card) => card.id === nextGift.id) : undefined;
-
-  const goGoal = () => {
-    enterMode("goal");
-    router.push("/coach");
-  };
-
-  let next: { title: string; run: () => void } | null = null;
-  if (session.actionId && session.actionStatus !== "done") {
-    const actionId = session.actionId;
-    next = {
-      title: actions[actionId]?.title ?? ui.nextDo,
-      run: () => showAction(actionId),
-    };
-  } else if (session.actionId && session.actionStatus === "done" && !morningStarted) {
-    next = {
-      title: ui.nextMorning,
-      run: () => {
-        enterMode("goal");
-        setClock("morning");
-        router.push("/coach");
-      },
-    };
-  } else if (openPractice) {
-    const practice = openPractice;
-    next = {
-      title: practice.title,
-      run: () => router.push(`/practice/${practice.id}`),
-    };
-  } else if (!goalStarted && session.mode === "talk" && !talkDone) {
-    next = {
-      title: ui.nextTalk,
-      run: () => {
-        enterMode("talk");
-        router.push("/coach");
-      },
-    };
-  } else if (!goalStarted) {
-    next = { title: ui.nextMeet, run: goGoal };
-  } else if (!session.standard) {
-    next = { title: ui.nextStandard, run: goGoal };
-  } else if (!session.actionId) {
-    next = { title: ui.nextAction, run: goGoal };
-  } else if (session.mode === "talk" && !talkDone) {
-    next = {
-      title: ui.nextTalk,
-      run: () => {
-        enterMode("talk");
-        router.push("/coach");
-      },
-    };
-  }
-
-  return (
-    <div className="standing">
-      <section className="stand-board" aria-label={ui.commitment}>
-        <p className="kicker">{ui.commitment}</p>
-        <p className="stand-score">
-          <strong>{score}</strong>
-          <span>
-            {ui.progressOf} {PRACTICE_KEYS.length + 4}
-          </span>
-        </p>
-        <p className="stand-band">{commitmentBand(session)}</p>
-        <div className="stand-meter" aria-hidden="true">
-          {Array.from({ length: PRACTICE_KEYS.length + 4 }, (_, index) => (
-            <span key={index} className={index < score ? "on" : ""} />
-          ))}
-        </div>
-        {next ? (
-          <button className="stand-next" type="button" onClick={next.run}>
-            <span className="kicker">{ui.commitmentNext}</span>
-            <strong>{next.title}</strong>
-          </button>
-        ) : (
-          <p className="stand-held">{ui.commitmentHeld}</p>
-        )}
-      </section>
-      <section className="gift-board" aria-label={ui.giftsTitle}>
-        <div className="gift-head">
-          <p className="kicker">{ui.giftsTitle}</p>
-          <p className="gift-count">
-            {received.length} {received.length === 1 ? ui.giftOne : ui.giftMany}
-          </p>
-        </div>
-        {lastGift ? (
-          <Link className="gift-row" href="/library">
-            <span className="kicker">{ui.giftLast}</span>
-            <strong>{lastGift.title}</strong>
-            <span className="gift-meta">{lastGift.duration}</span>
-          </Link>
+    <>
+      <div className="home-head">
+        <p className="kicker">{block.kicker}</p>
+        {showWhen ? (
+          <div className="when" role="group" aria-label="When">
+            <button
+              type="button"
+              className={clock === "evening" ? "on" : ""}
+              onClick={() => onClock("evening")}
+            >
+              Evening
+            </button>
+            <button
+              type="button"
+              className={clock === "morning" ? "on" : ""}
+              onClick={() => onClock("morning")}
+            >
+              Morning
+            </button>
+          </div>
         ) : null}
-        {nextGift ? (
-          <button
-            className="gift-row is-next"
-            type="button"
-            onClick={() => {
-              if (practiceOpen(nextGift.id, session)) router.push(`/practice/${nextGift.id}`);
-              else goGoal();
-            }}
-          >
-            <span className="kicker">{ui.giftNext}</span>
-            <strong>{nextGift.title}</strong>
-            <span className="gift-meta">{nextPractice?.title ?? nextGift.duration}</span>
-          </button>
-        ) : null}
-      </section>
-    </div>
-  );
-}
-
-function Progress() {
-  const { session } = useSession();
-  const { practices } = useScript();
-  const cards = practices.cards.filter((card) => !card.locked);
-  const rows = cards.map((card) => {
-    const key = card.id as "bigger" | "barrier" | "standard" | "breaths";
-    const done = Boolean(session.practice[key]);
-    const open = practiceOpen(card.id, session);
-    return { id: card.id, title: card.title, done, open };
-  });
-  const doneCount = rows.filter((row) => row.done).length;
-  const total = rows.length;
-  const ratio = total === 0 ? 0 : doneCount / total;
-  const radius = 28;
-  const circumference = 2 * Math.PI * radius;
-  const filled = circumference * ratio;
-  const actionLabel = !session.actionId
-    ? ui.notYet
-    : session.actionStatus === "done"
-      ? ui.completed
-      : ui.notCompleted;
-
-  return (
-    <section className="progress" aria-label={ui.progress}>
-      <p className="kicker">{ui.progress}</p>
-      <div className="progress-board">
-        <div className="ring">
-          <svg viewBox="0 0 72 72" aria-hidden="true">
-            <circle cx="36" cy="36" r={radius} />
-            {filled > 0 ? (
-              <circle
-                className="ring-value"
-                cx="36"
-                cy="36"
-                r={radius}
-                strokeDasharray={`${filled} ${circumference - filled}`}
-              />
-            ) : null}
-          </svg>
-          <p>
-            <strong>{doneCount}</strong>
-            <span>
-              {ui.progressOf} {total}
-            </span>
-          </p>
-        </div>
-        <dl>
-          <div>
-            <dt>{ui.actionCard}</dt>
-            <dd>{actionLabel}</dd>
-          </div>
-          <div>
-            <dt>{ui.libraryTitle}</dt>
-            <dd>{session.library.length}</dd>
-          </div>
-          <div>
-            <dt>{ui.practices}</dt>
-            <dd>
-              {rows.filter((row) => row.open).length} {ui.progressOf} {total} open
-            </dd>
-          </div>
-        </dl>
       </div>
-      <ul className="progress-bars">
-        {rows.map((row) => (
-          <li key={row.id}>
-            <span>{row.title}</span>
-            <span className="bar" aria-hidden="true">
-              <span className={row.done ? "is-done" : row.open ? "is-open" : ""} />
-            </span>
-            <span className="bar-label">{row.done ? ui.done : row.open ? ui.notCompleted : ui.locked}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+      <h1 className="display home-line">{block.line}</h1>
+    </>
   );
 }
 

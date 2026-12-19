@@ -1,0 +1,59 @@
+{
+  "shorts": "Shorts",
+  "videos": "Complete videos",
+  "pdfs": "PDFs",
+  "sheets": "Activity sheets",
+  "openPdf": "Open the PDF",
+  "videosItems": [
+    {
+      "id": "nitc-keynote",
+      "title": "1000 IT Leaders Heard This Keynote",
+      "source": "National IT Conference, Shangri-La Colombo",
+      "embed": "https://www.youtube.com/embed/yQLQKG4HC-Q",
+      "poster": "https://i.ytimg.com/vi/yQLQKG4HC-Q/hqdefault.jpg",
+      "duration": "Keynote"
+    }
+  ],
+  "pdfItems": [
+    {
+      "id": "tolerate-pdf",
+      "title": "You get what you tolerate",
+      "src": "/library/you-get-what-you-tolerate.pdf",
+      "poster": "/images/clip-standard.jpg",
+      "meta": "PDF"
+    },
+    {
+      "id": "bigger-pdf",
+      "title": "You are bigger than the circumstance",
+      "src": "/library/you-are-bigger.pdf",
+      "poster": "/images/clip-bigger.jpg",
+      "meta": "PDF"
+    }
+  ],
+  "sheetItems": [
+    {
+      "id": "standard-sheet",
+      "title": "Declare the standard",
+      "poster": "/images/standard.jpg",
+      "meta": "Activity sheet",
+      "lead": "Write the sentence you will no longer tolerate breaking.",
+      "prompts": [
+        "What behaviour have you been enduring?",
+        "What is the standard, in one sentence?",
+        "Where will you keep that sentence where you can see it?"
+      ]
+    },
+    {
+      "id": "action-sheet",
+      "title": "One action, and how you will know",
+      "poster": "/images/open-action.jpg",
+      "meta": "Activity sheet",
+      "lead": "Leave with one action. Not a list.",
+      "prompts": [
+        "What is the burning matter, in one line?",
+        "What is the one action?",
+        "How will you know you did it?"
+      ]
+    }
+  ]
+}

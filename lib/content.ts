@@ -1,12 +1,15 @@
 import actionsJson from "@/data/actions.json";
 import coachJson from "@/data/coach.json";
+import eventJson from "@/data/event.json";
 import homeJson from "@/data/home.json";
+import libraryJson from "@/data/library.json";
 import linksJson from "@/data/links.json";
 import giftsJson from "@/data/gifts.json";
 import nimaliJson from "@/data/nimali.json";
 import nimaliCoachJson from "@/data/nimali-coach.json";
 import practicesJson from "@/data/practices.json";
 import profileJson from "@/data/profile.json";
+import shortsJson from "@/data/shorts.json";
 import talkJson from "@/data/talk.json";
 import uiJson from "@/data/ui.json";
 
@@ -25,6 +28,7 @@ export type Chip = {
 
 export type CoachNode = {
   text: string;
+  short?: string;
   chips?: Chip[];
 };
 
@@ -40,6 +44,9 @@ export const ui = uiJson;
 export const links = linksJson;
 export const practices = practicesJson;
 export const gifts = giftsJson;
+export const shorts = shortsJson;
+export const event = eventJson;
+export const library = libraryJson;
 export const actions = actionsJson as Record<string, Action>;
 
 export const coach = coachJson as {

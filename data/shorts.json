@@ -1,0 +1,46 @@
+{
+  "kicker": "Short",
+  "hint": "Swipe up for the next short",
+  "homeHint": "Scroll up to watch",
+  "close": "Close",
+  "like": "Thumbs up",
+  "dislike": "Thumbs down",
+  "items": [
+    {
+      "id": "mind",
+      "title": "What is on you",
+      "src": "/shorts/short-mind.mp4",
+      "duration": "0:06"
+    },
+    {
+      "id": "wait",
+      "title": "The work is waiting",
+      "src": "/shorts/short-wait.mp4",
+      "duration": "0:06"
+    },
+    {
+      "id": "standard",
+      "title": "What you tolerate",
+      "src": "/shorts/short-standard.mp4",
+      "duration": "0:06"
+    },
+    {
+      "id": "piece",
+      "title": "The next piece",
+      "src": "/shorts/short-piece.mp4",
+      "duration": "0:06"
+    },
+    {
+      "id": "leave",
+      "title": "Say it, then leave",
+      "src": "/shorts/short-leave.mp4",
+      "duration": "0:06"
+    },
+    {
+      "id": "morning",
+      "title": "Before you walk in",
+      "src": "/shorts/short-morning.mp4",
+      "duration": "0:06"
+    }
+  ]
+}

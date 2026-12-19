@@ -25,7 +25,8 @@ function isInside(pathname: string) {
     pathname.startsWith("/coach") ||
     pathname.startsWith("/practice") ||
     pathname.startsWith("/library") ||
-    pathname.startsWith("/you")
+    pathname.startsWith("/you") ||
+    pathname.startsWith("/event")
   );
 }
 

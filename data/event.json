@@ -1,0 +1,17 @@
+{
+  "kicker": "Event",
+  "title": "Free introductory session",
+  "date": "Sunday, 22 February 2026",
+  "time": "1 hour",
+  "venue": "Venue not listed on the public notice",
+  "price": "Free",
+  "seats": "Limited seats",
+  "photo": "/images/page-header-peak.jpg",
+  "photoAlt": "Ramindu Randeni",
+  "summary": "A one-hour session Ramindu hosted, free to attend, before the one-day business seminar.",
+  "details": [
+    "Free to attend.",
+    "One hour, with limited seats.",
+    "He hosted it so people could hear the seminar before deciding to go further."
+  ]
+}

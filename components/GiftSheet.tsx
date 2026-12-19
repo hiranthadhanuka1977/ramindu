@@ -15,7 +15,7 @@ export function GiftSheet() {
 
   const keep = () => {
     dismissGift();
-    router.push("/library");
+    router.push("/library?shelf=included");
   };
 
   return (

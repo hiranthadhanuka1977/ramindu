@@ -1,18 +1,18 @@
 {
   "before": {
-    "kicker": "This evening",
+    "kicker": "With Ramindu",
     "line": "The commitment is done. The burning matter is not."
   },
   "mid": {
-    "kicker": "This evening",
+    "kicker": "With Ramindu",
     "line": "Stay with the burning matter until it is an action."
   },
   "after": {
-    "kicker": "This evening",
-    "line": "I will ask about the five lines in the morning. Not the revenue."
+    "kicker": "With Ramindu",
+    "line": "The five lines are the promise. Not the revenue."
   },
   "morning": {
-    "kicker": "Tomorrow morning",
+    "kicker": "With Ramindu",
     "line": "Kasun. The five lines are the promise. Revenue can wait until you keep it."
   },
   "talk": "Talk with Ramindu",

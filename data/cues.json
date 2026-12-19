@@ -1,0 +1,136 @@
+{
+  "goal": {
+    "kasun": {
+      "e1": {
+        "id": "kasun-goal-feeling",
+        "framework": "Peak state",
+        "show": "Before the result, the state under it.",
+        "field": "feeling",
+        "reads": ["He can name the flat result. The feeling under it is still held back."]
+      },
+      "e4": {
+        "id": "kasun-goal-tolerate",
+        "framework": "You get what you tolerate",
+        "show": "The fear under the hold.",
+        "field": "tolerance",
+        "reads": ["He is afraid the client will feel the drop and leave."]
+      },
+      "e6": {
+        "id": "kasun-goal-pattern",
+        "framework": "Burning matter",
+        "show": "The next piece, not the eighteen months.",
+        "field": "pattern",
+        "reads": ["He can name the proof: the meeting on her calendar, and the five lines written first."]
+      },
+      "m1": {
+        "id": "kasun-goal-state",
+        "framework": "Peak state",
+        "show": "The check is the lines, not the revenue.",
+        "field": "state",
+        "reads": [
+          "The lines are still in his head.",
+          "He says the lines were written last night."
+        ]
+      }
+    },
+    "nimali": {
+      "e1": {
+        "id": "nimali-goal-feeling",
+        "framework": "Peak state",
+        "show": "Before the plan, what is happening.",
+        "field": "feeling",
+        "reads": [
+          "She names the late orders first.",
+          "She names being stuck on the packing floor."
+        ]
+      },
+      "e4": {
+        "id": "nimali-goal-tolerate",
+        "framework": "You get what you tolerate",
+        "show": "What she has already tried, and what still returns.",
+        "field": "tolerance",
+        "reads": [
+          "She asked for a second check. It still comes back to her signature.",
+          "She left once, then came back and signed it."
+        ]
+      },
+      "d1": {
+        "id": "nimali-goal-band",
+        "framework": "Performance bands",
+        "show": "The floor is still waiting on her signature.",
+        "field": "band",
+        "reads": ["The floor is sitting under the standard she wants: orders leave, and she is not the last signature."]
+      },
+      "m1": {
+        "id": "nimali-goal-state",
+        "framework": "Peak state",
+        "show": "The check is the shipment, not the order book.",
+        "field": "state",
+        "reads": [
+          "She walked back and signed it.",
+          "The shipment left without her signature."
+        ]
+      }
+    }
+  },
+  "talk": {
+    "kasun": {
+      "t1": {
+        "id": "kasun-talk-feeling",
+        "framework": "Peak state",
+        "show": "No task. What is actually on him.",
+        "field": "feeling",
+        "reads": [
+          "Something at work he cannot put down.",
+          "Tired, and he cannot name it yet."
+        ]
+      },
+      "t3": {
+        "id": "kasun-talk-tolerate",
+        "framework": "You get what you tolerate",
+        "show": "The sentence he has been avoiding.",
+        "field": "tolerance",
+        "reads": [
+          "He is holding what is not only his.",
+          "He stays busy so he does not have to decide."
+        ]
+      },
+      "t6": {
+        "id": "kasun-talk-drive",
+        "framework": "Deepest drives",
+        "show": "What he would put down if he were not the only one who can hold it.",
+        "field": "drive",
+        "reads": ["He would put down the part that is not his to carry."]
+      }
+    },
+    "nimali": {
+      "t1": {
+        "id": "nimali-talk-feeling",
+        "framework": "Peak state",
+        "show": "No task. What is actually on her.",
+        "field": "feeling",
+        "reads": [
+          "Something at work she cannot put down.",
+          "Tired, and she cannot name it yet."
+        ]
+      },
+      "t3": {
+        "id": "nimali-talk-tolerate",
+        "framework": "You get what you tolerate",
+        "show": "The sentence she has been avoiding.",
+        "field": "tolerance",
+        "reads": [
+          "She is holding what is not only hers.",
+          "She stays busy so she does not have to decide."
+        ]
+      },
+      "t6": {
+        "id": "nimali-talk-drive",
+        "framework": "Deepest drives",
+        "show": "What she would put down if she were not the only one who can hold it.",
+        "field": "drive",
+        "reads": ["She would put down the part that is not hers to carry."]
+      }
+    }
+  }
+}

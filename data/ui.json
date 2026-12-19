@@ -55,7 +55,7 @@
   "nextMeet": "Meet Ramindu and say what is on your mind.",
   "nextStandard": "Stay until the standard is named.",
   "nextAction": "Leave with one action.",
-  "nextMorning": "Answer the morning question.",
+  "nextMorning": "Answer the next question.",
   "nextTalk": "Stay with the conversation.",
   "nextDo": "Do the action you named.",
   "giftsTitle": "From Ramindu",
@@ -73,5 +73,13 @@
   "talkToggle": "Talk",
   "talkKicker": "Conversation",
   "talkDone": "That is the conversation.",
-  "measure": "How you will know"
+  "measure": "How you will know",
+  "cueKeep": "Keep this order",
+  "personHeard": "What I am hearing",
+  "personFeeling": "Feeling",
+  "personState": "State",
+  "personTolerance": "What is tolerated",
+  "personPattern": "Pattern",
+  "personDrive": "What is protected",
+  "personBand": "Performance band"
 }

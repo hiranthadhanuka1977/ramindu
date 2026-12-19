@@ -133,7 +133,7 @@
     },
     "e7": {
       "short": "leave",
-      "text": "That is the action. I will ask you in the morning whether it left without you. Not the order book. The shipment.",
+      "text": "That is the action. I will ask you whether it left without you. Not the order book. The shipment.",
       "chips": [
         {
           "label": "Set this as my action.",
@@ -147,7 +147,7 @@
     },
     "m1": {
       "short": "morning",
-      "text": "Morning. Did that shipment leave without your signature, or did you walk back and sign it?",
+      "text": "Did that shipment leave without your signature, or did you walk back and sign it?",
       "chips": [
         {
           "label": "I walked back and signed it.",

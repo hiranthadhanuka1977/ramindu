@@ -6,9 +6,13 @@ import {
   practices,
   scriptForEmail,
   talkCoach,
+  cueFor,
+  cueRead,
   type Action,
   type Clock,
   type CoachNode,
+  type CueField,
+  type PersonRead,
   type Script,
 } from "@/lib/content";
 import { useAuth } from "@/lib/auth";
@@ -79,6 +83,8 @@ export type Session = {
   notices: PracticeNotice[];
   knownPractices: string[];
   shortVotes: Record<string, ShortVote>;
+  cueAnswers: Record<string, string | string[]>;
+  person: PersonRead;
 };
 
 const emptyPractice: PracticeFlags = {
@@ -110,6 +116,8 @@ export const initialSession: Session = {
   notices: [],
   knownPractices: [],
   shortVotes: {},
+  cueAnswers: {},
+  person: {},
 };
 
 const KEY = "ramindu-ai-v1";
@@ -169,6 +177,28 @@ function actionableOpen(session: {
     .map((card) => card.id);
 }
 
+const cueFields: CueField[] = ["feeling", "state", "tolerance", "pattern", "drive", "band"];
+
+function readCueAnswers(value: unknown): Record<string, string | string[]> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const answers: Record<string, string | string[]> = {};
+  for (const [id, answer] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof answer === "string") answers[id] = answer;
+    else if (Array.isArray(answer) && answer.every((item) => typeof item === "string")) answers[id] = answer;
+  }
+  return answers;
+}
+
+function readPerson(value: unknown): PersonRead {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const person: PersonRead = {};
+  for (const field of cueFields) {
+    const read = (value as Record<string, unknown>)[field];
+    if (typeof read === "string" && read) person[field] = read;
+  }
+  return person;
+}
+
 function readVotes(value: unknown): Record<string, ShortVote> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const votes: Record<string, ShortVote> = {};
@@ -210,6 +240,8 @@ function hydrate(raw: string): Session {
     notices: [],
     knownPractices: [],
     shortVotes: readVotes(parsed.shortVotes),
+    cueAnswers: readCueAnswers(parsed.cueAnswers),
+    person: readPerson(parsed.person),
   };
   const open = actionableOpen(session);
   const storedKnown = Array.isArray(parsed.knownPractices)
@@ -453,10 +485,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const chooseChip = (nodeId: string, index: number) => {
     setSession((current) => {
-      if (current.mode === "talk") return chooseTalk(current, nodeId, index, script.profile.name);
+      const cue = cueFor(current.mode, email, nodeId);
+      const read = cue ? cueRead(cue, index) : "";
+      const person = cue && read ? { ...current.person, [cue.field]: read } : current.person;
+      const cueAnswers = cue ? { ...current.cueAnswers, [cue.id]: String(index) } : current.cueAnswers;
+      if (current.mode === "talk") {
+        const next = chooseTalk(current, nodeId, index, script.profile.name);
+        return next === current ? current : { ...next, person, cueAnswers };
+      }
       if (current.awaiting) return current;
       if (current.pendingId !== nodeId) return current;
-      if (phaseOf(nodeId) !== current.clock) return current;
       const node = script.coach.nodes[nodeId];
       const chip = node?.chips?.[index];
       if (!chip) return current;
@@ -506,6 +544,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         standard:
           nextNode && chip.set?.standard ? current.standard : (chip.set?.standard ?? current.standard),
         belief: chip.set?.belief ?? current.belief,
+        person,
+        cueAnswers,
       };
     });
   };

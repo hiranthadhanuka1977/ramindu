@@ -72,7 +72,7 @@
     },
     "e7": {
       "short": "leave",
-      "text": "That is the action. I will ask you about those five lines in the morning. Not the revenue. The lines.",
+      "text": "That is the action. I will ask you about those five lines. Not the revenue. The lines.",
       "chips": [
         {
           "label": "Set this as my action.",
@@ -86,7 +86,7 @@
     },
     "m1": {
       "short": "morning",
-      "text": "Morning. Did you write the five lines, or are they still in your head?",
+      "text": "Did you write the five lines, or are they still in your head?",
       "chips": [
         {
           "label": "They're still in my head.",

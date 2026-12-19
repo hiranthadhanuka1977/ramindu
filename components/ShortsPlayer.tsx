@@ -25,10 +25,14 @@ export function ShortsPlayer({
   reel,
   startId,
   onClose,
+  dismissOnSwipeDown = false,
+  onDismissStart,
 }: {
   reel: Short[];
   startId: string;
   onClose: () => void;
+  dismissOnSwipeDown?: boolean;
+  onDismissStart?: () => void;
 }) {
   const start = Math.max(
     0,
@@ -40,9 +44,14 @@ export function ShortsPlayer({
   const [instant, setInstant] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const startY = useRef<number | null>(null);
+  const lastY = useRef<number | null>(null);
   const wheelLock = useRef(0);
   const indexRef = useRef(start);
   const settling = useRef<0 | 1 | -1>(0);
+  const dismissing = useRef(false);
+  const dismissTimer = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const short = reel[index];
   const { session, voteShort } = useSession();
 
@@ -84,7 +93,13 @@ export function ShortsPlayer({
   };
 
   const finishSettle = (event: React.TransitionEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+    if (event.propertyName !== "transform") return;
+    if (dismissing.current) {
+      if (event.target !== stageRef.current) return;
+      finishDismiss();
+      return;
+    }
+    if (event.target !== event.currentTarget) return;
     const direction = settling.current;
     if (!direction) return;
     settling.current = 0;
@@ -95,22 +110,71 @@ export function ShortsPlayer({
     setOffset(0);
   };
 
+  const finishDismiss = () => {
+    if (!dismissing.current) return;
+    dismissing.current = false;
+    window.clearTimeout(dismissTimer.current);
+    onCloseRef.current();
+  };
+
+  const dismissDown = () => {
+    if (settling.current || dismissing.current) return;
+    dismissing.current = true;
+    setDragging(false);
+    onDismissStart?.();
+    setOffset(slideHeight());
+    window.clearTimeout(dismissTimer.current);
+    dismissTimer.current = window.setTimeout(finishDismiss, 380);
+  };
+
+  const endGesture = (clientY: number, allowTap: boolean) => {
+    if (startY.current === null) return;
+    const delta = clientY - startY.current;
+    startY.current = null;
+    lastY.current = null;
+    setDragging(false);
+    if (Math.abs(delta) < 12) {
+      if (allowTap) {
+        const video = stageRef.current?.querySelectorAll("video")[indexRef.current];
+        if (video) video.muted = !video.muted;
+      }
+      setOffset(0);
+      return;
+    }
+    if (delta < -64) settle(1);
+    else if (delta > 48 && dismissOnSwipeDown && indexRef.current === 0) dismissDown();
+    else if (delta > 64) settle(-1);
+    else setOffset(0);
+  };
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
       if (event.key === "ArrowUp") settle(1);
-      if (event.key === "ArrowDown") settle(-1);
+      if (event.key === "ArrowDown") {
+        if (dismissOnSwipeDown && indexRef.current === 0) dismissDown();
+        else settle(-1);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  useEffect(() => {
+    return () => window.clearTimeout(dismissTimer.current);
+  }, []);
+
   if (!short) return null;
+
+  const stageShift = dismissOnSwipeDown && index === 0 ? Math.max(0, offset) : 0;
+  const trackShift = stageShift ? 0 : offset;
 
   return (
     <div
       ref={stageRef}
-      className="shorts-stage"
+      className={dismissOnSwipeDown && index === 0 ? "shorts-stage is-dismissable" : "shorts-stage"}
+      style={stageShift ? { transform: `translate3d(0, ${stageShift}px, 0)` } : undefined}
+      onTransitionEnd={finishSettle}
       role="dialog"
       aria-label={short.title}
       onScroll={(event) => {
@@ -118,47 +182,44 @@ export function ShortsPlayer({
       }}
       onPointerDown={(event) => {
         if ((event.target as HTMLElement).closest("button")) return;
-        if (settling.current) return;
+        if (settling.current || dismissing.current) return;
         startY.current = event.clientY;
+        lastY.current = event.clientY;
         setDragging(true);
-        event.currentTarget.setPointerCapture(event.pointerId);
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          /* Synthetic pointer events have no active pointer to capture. */
+        }
       }}
       onPointerMove={(event) => {
         if (startY.current === null) return;
+        lastY.current = event.clientY;
         setOffset(event.clientY - startY.current);
       }}
       onPointerUp={(event) => {
-        if (startY.current === null) return;
-        const delta = event.clientY - startY.current;
-        startY.current = null;
-        setDragging(false);
-        if (Math.abs(delta) < 12) {
-          const video = stageRef.current?.querySelectorAll("video")[indexRef.current];
-          if (video) video.muted = !video.muted;
-          setOffset(0);
-          return;
-        }
-        if (delta < -64) settle(1);
-        else if (delta > 64) settle(-1);
-        else setOffset(0);
+        endGesture(event.clientY, true);
       }}
       onPointerCancel={() => {
-        startY.current = null;
-        setDragging(false);
-        if (!settling.current) setOffset(0);
+        endGesture(lastY.current ?? startY.current ?? 0, false);
       }}
       onWheel={(event) => {
         const now = Date.now();
         if (now - wheelLock.current < 450) return;
         if (Math.abs(event.deltaY) < 24) return;
+        if (dismissing.current || settling.current) return;
         wheelLock.current = now;
+        if (event.deltaY < 0 && dismissOnSwipeDown && indexRef.current === 0) {
+          dismissDown();
+          return;
+        }
         settle(event.deltaY > 0 ? 1 : -1);
       }}
     >
       <div
         className={dragging || instant ? "shorts-track is-dragging" : "shorts-track"}
-        style={{ transform: `translate3d(0, ${offset}px, 0)` }}
-        onTransitionEnd={finishSettle}
+        style={{ transform: `translate3d(0, ${trackShift}px, 0)` }}
+        onTransitionEnd={stageShift ? undefined : finishSettle}
       >
         {reel.map((item, itemIndex) => (
           <div

@@ -96,7 +96,7 @@ function commitmentBand(session: Session) {
 
 function Standing() {
   const router = useRouter();
-  const { session, setClock, showAction, enterMode } = useSession();
+  const { session, showAction, enterMode } = useSession();
   const { practices, actions } = useScript();
   const cards = practices.cards.filter((card) => !card.locked);
   const openPractice = cards.find((card) => {
@@ -129,7 +129,6 @@ function Standing() {
       title: ui.nextMorning,
       run: () => {
         enterMode("goal");
-        setClock("morning");
         router.push("/coach");
       },
     };

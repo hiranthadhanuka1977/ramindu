@@ -20,19 +20,19 @@
   },
   "home": {
     "before": {
-      "kicker": "This evening",
+      "kicker": "With Ramindu",
       "line": "The commitment is done. What is on your mind is not yet named."
     },
     "mid": {
-      "kicker": "This evening",
+      "kicker": "With Ramindu",
       "line": "Stay with the symptoms until there is a way through."
     },
     "after": {
-      "kicker": "This evening",
-      "line": "I will ask in the morning whether the shipment left without you. Not the order book."
+      "kicker": "With Ramindu",
+      "line": "The shipment without your signature is the promise. Not the order book."
     },
     "morning": {
-      "kicker": "Tomorrow morning",
+      "kicker": "With Ramindu",
       "line": "Nimali. One shipment without your signature is the promise. The order book can wait until you keep it."
     },
     "talk": "Talk with Ramindu",

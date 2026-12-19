@@ -49,6 +49,15 @@ export function YouScreen() {
             <dd>{session.standard ?? ui.notYet}</dd>
           </div>
           <div>
+            <dt>{ui.personHeard}</dt>
+            <dd>{session.person.feeling ? `${ui.personFeeling}: ${session.person.feeling}` : ui.notYet}</dd>
+            {session.person.state ? <dd>{`${ui.personState}: ${session.person.state}`}</dd> : null}
+            {session.person.tolerance ? <dd>{`${ui.personTolerance}: ${session.person.tolerance}`}</dd> : null}
+            {session.person.pattern ? <dd>{`${ui.personPattern}: ${session.person.pattern}`}</dd> : null}
+            {session.person.drive ? <dd>{`${ui.personDrive}: ${session.person.drive}`}</dd> : null}
+            {session.person.band ? <dd>{`${ui.personBand}: ${session.person.band}`}</dd> : null}
+          </div>
+          <div>
             <dt>{session.actionStatus === "done" ? ui.completed : ui.notCompleted}</dt>
             <dd>
               {session.actionId ? (

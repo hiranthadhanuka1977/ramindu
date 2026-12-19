@@ -11,6 +11,7 @@ import practicesJson from "@/data/practices.json";
 import profileJson from "@/data/profile.json";
 import shortsJson from "@/data/shorts.json";
 import talkJson from "@/data/talk.json";
+import cuesJson from "@/data/cues.json";
 import uiJson from "@/data/ui.json";
 
 export type Clock = "evening" | "morning";
@@ -31,6 +32,18 @@ export type CoachNode = {
   short?: string;
   chips?: Chip[];
 };
+
+export type CueField = "feeling" | "state" | "tolerance" | "pattern" | "drive" | "band";
+
+export type PersonCue = {
+  id: string;
+  framework: string;
+  show: string;
+  field: CueField;
+  reads: string[];
+};
+
+export type PersonRead = Partial<Record<CueField, string>>;
 
 export type Action = {
   title: string;
@@ -116,6 +129,29 @@ export function phaseOf(nodeId: string): Clock {
 }
 
 const talkGraph = talkJson as typeof coach;
+
+const cueBook = cuesJson as {
+  goal: Record<string, Record<string, PersonCue>>;
+  talk: Record<string, Record<string, PersonCue>>;
+};
+
+export function personKey(email: string | null | undefined) {
+  return email?.trim().toLowerCase() === "nimali@example.com" ? "nimali" : "kasun";
+}
+
+export function cueFor(
+  mode: "goal" | "talk",
+  email: string | null | undefined,
+  nodeId: string | null,
+): PersonCue | null {
+  if (!nodeId) return null;
+  const book = cueBook[mode][personKey(email)];
+  return book?.[nodeId] ?? null;
+}
+
+export function cueRead(cue: PersonCue, index: number) {
+  return cue.reads[index] ?? cue.reads[0] ?? "";
+}
 
 export function talkCoach(name: string): typeof coach {
   const graph = structuredClone(talkGraph);

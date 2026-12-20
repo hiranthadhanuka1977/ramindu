@@ -872,13 +872,8 @@ a {
   padding: 18px 22px 16px;
 }
 
-.event-banner-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .event-banner .kicker {
+  margin: 0;
   color: #f7f2eb;
 }
 
@@ -888,7 +883,7 @@ a {
   line-height: 1.25;
 }
 
-.event-banner-copy > span:not(.event-banner-top):not(.kicker) {
+.event-banner-copy > span:not(.kicker) {
   color: rgba(247, 242, 235, 0.86);
   font-size: 13px;
   line-height: 1.35;
@@ -2503,6 +2498,164 @@ textarea:focus,
   margin: 6px 0 0;
   color: rgba(244, 239, 232, 0.82);
   font-size: 14px;
+}
+
+.shorts-ask {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 88px 22px calc(72px + env(safe-area-inset-bottom));
+  background: #161310;
+  color: var(--ink);
+}
+
+.shorts-ask .kicker {
+  margin: 0;
+}
+
+.shorts-ask strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.shorts-prompt-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shorts-ask .chip {
+  min-height: 48px;
+}
+
+.shorts-ask .chip.is-right {
+  border-color: rgba(255, 106, 51, 0.7);
+  background: #3a241c;
+}
+
+.shorts-ask .chip.is-wrong {
+  opacity: 0.55;
+}
+
+.shorts-prompt-reply,
+.shorts-prompt-skip {
+  margin: 0;
+  color: rgba(244, 239, 232, 0.82);
+  font-size: 13px;
+}
+
+.shorts-prompt-skip {
+  color: var(--muted);
+}
+
+.shorts-crossword {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 88px 22px calc(72px + env(safe-area-inset-bottom));
+  background: #161310;
+  color: var(--ink);
+}
+
+.shorts-crossword .kicker {
+  margin: 0;
+}
+
+.shorts-crossword strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.shorts-crossword-grid {
+  display: grid;
+  gap: 4px;
+  width: max-content;
+}
+
+.shorts-crossword-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(244, 239, 232, 0.14);
+  border-radius: 6px;
+  background: #2a231e;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.shorts-crossword-cell.is-block {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shorts-crossword-cell.is-on {
+  border-color: #ff6a33;
+}
+
+.shorts-crossword-cell.is-right {
+  border-color: rgba(255, 106, 51, 0.7);
+  background: #3a241c;
+}
+
+.shorts-crossword-cell.is-wrong {
+  opacity: 0.55;
+}
+
+.shorts-crossword-num {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.shorts-crossword-clues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgba(244, 239, 232, 0.82);
+  font-size: 13px;
+}
+
+.shorts-crossword-clues li + li {
+  margin-top: 4px;
+}
+
+.shorts-crossword-check {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff6a33;
+  color: #1c100c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shorts-crossword-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sr {

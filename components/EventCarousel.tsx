@@ -80,14 +80,10 @@ function EventSlide({
     <Link className="event-banner" href={`/event/${item.id}`} onClick={onNavigate}>
       <img src={item.photo} alt="" style={{ objectPosition: item.photoPosition }} />
       <span className="event-banner-copy">
-        <span className="event-banner-top">
-          <span className="kicker">{item.kicker}</span>
-          {item.price ? <span className="event-free">{item.price}</span> : null}
-        </span>
+        <span className="kicker">{item.kicker}</span>
         <strong>{item.title}</strong>
         <span>{item.date}</span>
         {item.time ? <span>{item.time}</span> : null}
-        <span>{item.venue}</span>
       </span>
     </Link>
   );

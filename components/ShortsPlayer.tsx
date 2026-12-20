@@ -6,6 +6,112 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type Short = (typeof shorts.items)[number];
 
+type Prompt = NonNullable<Short["prompt"]>;
+type Crossword = (typeof shorts.crosswords)[number];
+type CrosswordWord = Crossword["words"][number];
+
+type Slide =
+  | { kind: "short"; key: string; short: Short }
+  | { kind: "ask"; key: string; prompt: Prompt }
+  | { kind: "crossword"; key: string; puzzle: Crossword };
+
+const GAPS = [1, 3, 3, 4, 5, 7, 10];
+
+function nextGap() {
+  return GAPS[Math.floor(Math.random() * GAPS.length)];
+}
+
+function shuffle<T>(items: T[]) {
+  const next = [...items];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+function mixCrosswords(slides: Slide[]): Slide[] {
+  const puzzles = shorts.crosswords;
+  if (!puzzles.length || slides.length === 0) return slides;
+  const shortCount = slides.filter((slide) => slide.kind === "short").length;
+  const want = shortCount >= 8 && Math.random() < 0.5 ? 2 : 1;
+  const chosen = shuffle(puzzles).slice(0, Math.min(want, puzzles.length));
+  if (shortCount <= 1) {
+    return [
+      ...slides,
+      ...chosen.map((puzzle) => ({ kind: "crossword" as const, key: `cross-${puzzle.id}`, puzzle })),
+    ];
+  }
+
+  const openGaps: number[] = [];
+  const otherGaps: number[] = [];
+  slides.forEach((slide, index) => {
+    if (slide.kind !== "short" || index === slides.length - 1) return;
+    if (slides[index + 1].kind === "short") openGaps.push(index);
+    else otherGaps.push(index);
+  });
+  const slots = shuffle(openGaps.length >= chosen.length ? openGaps : [...openGaps, ...otherGaps]).slice(
+    0,
+    chosen.length,
+  );
+  const next = [...slides];
+  slots
+    .map((slot, order) => ({ slot, puzzle: chosen[order] }))
+    .sort((a, b) => b.slot - a.slot)
+    .forEach(({ slot, puzzle }) => {
+      next.splice(slot + 1, 0, { kind: "crossword", key: `cross-${puzzle.id}`, puzzle });
+    });
+  return next;
+}
+
+function buildSlides(reel: Short[]): Slide[] {
+  const slides: Slide[] = [];
+  let sinceAsk = 0;
+  let gap = nextGap();
+  reel.forEach((short, index) => {
+    slides.push({ kind: "short", key: short.id, short });
+    sinceAsk += 1;
+    const last = index === reel.length - 1;
+    if (!last && short.prompt && sinceAsk >= gap) {
+      slides.push({ kind: "ask", key: `ask-${short.id}`, prompt: short.prompt });
+      sinceAsk = 0;
+      gap = nextGap();
+    }
+  });
+  return mixCrosswords(slides);
+}
+
+function cellKey(row: number, col: number) {
+  return `${row},${col}`;
+}
+
+function crosswordLayout(puzzle: Crossword) {
+  const answers = Array.from({ length: puzzle.rows }, () => Array<string | null>(puzzle.cols).fill(null));
+  const numbers = Array.from({ length: puzzle.rows }, () => Array<number | null>(puzzle.cols).fill(null));
+  puzzle.words.forEach((word) => {
+    numbers[word.row][word.col] = word.num;
+    for (let i = 0; i < word.answer.length; i += 1) {
+      const row = word.dir === "down" ? word.row + i : word.row;
+      const col = word.dir === "across" ? word.col + i : word.col;
+      answers[row][col] = word.answer[i];
+    }
+  });
+  return { answers, numbers };
+}
+
+function wordCells(word: CrosswordWord) {
+  return Array.from({ length: word.answer.length }, (_, i) => ({
+    row: word.dir === "down" ? word.row + i : word.row,
+    col: word.dir === "across" ? word.col + i : word.col,
+  }));
+}
+
+function wordsAt(puzzle: Crossword, row: number, col: number) {
+  return puzzle.words.filter((word) =>
+    wordCells(word).some((cell) => cell.row === row && cell.col === col),
+  );
+}
+
 export function ShortThumb({ short, onOpen }: { short: Short; onOpen: () => void }) {
   return (
     <button className="short-card" type="button" onClick={onOpen}>
@@ -34,14 +140,18 @@ export function ShortsPlayer({
   dismissOnSwipeDown?: boolean;
   onDismissStart?: () => void;
 }) {
+  const [slides] = useState(() => buildSlides(reel));
   const start = Math.max(
     0,
-    reel.findIndex((item) => item.id === startId),
+    slides.findIndex((slide) => slide.kind === "short" && slide.short.id === startId),
   );
   const [index, setIndex] = useState(start);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [instant, setInstant] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [fills, setFills] = useState<Record<string, Record<string, string>>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const stageRef = useRef<HTMLDivElement>(null);
   const startY = useRef<number | null>(null);
   const lastY = useRef<number | null>(null);
@@ -52,13 +162,15 @@ export function ShortsPlayer({
   const dismissTimer = useRef(0);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const short = reel[index];
+  const slide = slides[index];
   const { session, voteShort } = useSession();
 
   const playIndex = (nextIndex: number, restart: boolean) => {
-    const videos = stageRef.current?.querySelectorAll("video") ?? [];
-    videos.forEach((video, videoIndex) => {
-      if (videoIndex === nextIndex) {
+    const nodes = stageRef.current?.querySelectorAll(".shorts-slide") ?? [];
+    nodes.forEach((node, slideIndex) => {
+      const video = node.querySelector("video");
+      if (!video) return;
+      if (slideIndex === nextIndex) {
         if (restart) video.currentTime = 0;
         if (video.paused) void video.play().catch(() => undefined);
       } else {
@@ -82,7 +194,7 @@ export function ShortsPlayer({
   const settle = (direction: 1 | -1) => {
     if (settling.current) return;
     const next = indexRef.current + direction;
-    if (next < 0 || next >= reel.length) {
+    if (next < 0 || next >= slides.length) {
       setOffset(0);
       return;
     }
@@ -135,7 +247,7 @@ export function ShortsPlayer({
     setDragging(false);
     if (Math.abs(delta) < 12) {
       if (allowTap) {
-        const video = stageRef.current?.querySelectorAll("video")[indexRef.current];
+        const video = stageRef.current?.querySelectorAll(".shorts-slide")[indexRef.current]?.querySelector("video");
         if (video) video.muted = !video.muted;
       }
       setOffset(0);
@@ -150,6 +262,8 @@ export function ShortsPlayer({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCloseRef.current();
+      const typing = event.target instanceof HTMLElement && Boolean(event.target.closest("input"));
+      if (typing && event.key !== "Escape") return;
       if (event.key === "ArrowUp") settle(1);
       if (event.key === "ArrowDown") {
         if (dismissOnSwipeDown && indexRef.current === 0) dismissDown();
@@ -164,10 +278,12 @@ export function ShortsPlayer({
     return () => window.clearTimeout(dismissTimer.current);
   }, []);
 
-  if (!short) return null;
+  if (!slide) return null;
 
   const stageShift = dismissOnSwipeDown && index === 0 ? Math.max(0, offset) : 0;
   const trackShift = stageShift ? 0 : offset;
+  const label =
+    slide.kind === "short" ? slide.short.title : slide.kind === "ask" ? slide.prompt.ask : slide.puzzle.ask;
 
   return (
     <div
@@ -176,12 +292,12 @@ export function ShortsPlayer({
       style={stageShift ? { transform: `translate3d(0, ${stageShift}px, 0)` } : undefined}
       onTransitionEnd={finishSettle}
       role="dialog"
-      aria-label={short.title}
+      aria-label={label}
       onScroll={(event) => {
         event.currentTarget.scrollTop = 0;
       }}
       onPointerDown={(event) => {
-        if ((event.target as HTMLElement).closest("button")) return;
+        if ((event.target as HTMLElement).closest("button, input")) return;
         if (settling.current || dismissing.current) return;
         startY.current = event.clientY;
         lastY.current = event.clientY;
@@ -221,38 +337,260 @@ export function ShortsPlayer({
         style={{ transform: `translate3d(0, ${trackShift}px, 0)` }}
         onTransitionEnd={stageShift ? undefined : finishSettle}
       >
-        {reel.map((item, itemIndex) => (
+        {slides.map((item, itemIndex) => (
           <div
-            key={item.id}
+            key={item.key}
             className="shorts-slide"
             style={{ transform: `translate3d(0, ${(itemIndex - index) * 100}%, 0)` }}
           >
-            <video src={item.src} playsInline loop muted preload="auto" />
-            <div className="shorts-votes">
-              <VoteButton
-                vote="up"
-                label={shorts.like}
-                active={session.shortVotes[item.id] === "up"}
-                onVote={() => voteShort(item.id, "up")}
+            {item.kind === "short" ? (
+              <>
+                <video src={item.short.src} playsInline loop muted preload="auto" />
+                <div className="shorts-votes">
+                  <VoteButton
+                    vote="up"
+                    label={shorts.like}
+                    active={session.shortVotes[item.short.id] === "up"}
+                    onVote={() => voteShort(item.short.id, "up")}
+                  />
+                  <VoteButton
+                    vote="down"
+                    label={shorts.dislike}
+                    active={session.shortVotes[item.short.id] === "down"}
+                    onVote={() => voteShort(item.short.id, "down")}
+                  />
+                </div>
+                <div className="shorts-copy">
+                  <p className="kicker accent">{shorts.kicker}</p>
+                  <strong>{item.short.title}</strong>
+                  <p>{item.short.line}</p>
+                  {itemIndex === 0 ? <p>{shorts.hint}</p> : null}
+                </div>
+              </>
+            ) : item.kind === "ask" ? (
+              <AskSlide
+                prompt={item.prompt}
+                picked={answers[item.key] ?? null}
+                onPick={(optionIndex) => {
+                  setAnswers((current) =>
+                    current[item.key] === undefined ? { ...current, [item.key]: optionIndex } : current,
+                  );
+                }}
               />
-              <VoteButton
-                vote="down"
-                label={shorts.dislike}
-                active={session.shortVotes[item.id] === "down"}
-                onVote={() => voteShort(item.id, "down")}
+            ) : (
+              <CrosswordSlide
+                puzzle={item.puzzle}
+                active={itemIndex === index}
+                filled={fills[item.key] ?? {}}
+                checked={Boolean(checked[item.key])}
+                onFill={(next) => {
+                  setFills((current) => ({ ...current, [item.key]: next }));
+                  setChecked((current) => ({ ...current, [item.key]: false }));
+                }}
+                onCheck={() => setChecked((current) => ({ ...current, [item.key]: true }))}
               />
-            </div>
-            <div className="shorts-copy">
-              <p className="kicker accent">{shorts.kicker}</p>
-              <strong>{item.title}</strong>
-              <p>{shorts.hint}</p>
-            </div>
+            )}
           </div>
         ))}
       </div>
       <button className="shorts-close" type="button" onClick={onClose}>
         {shorts.close}
       </button>
+    </div>
+  );
+}
+
+function CrosswordSlide({
+  puzzle,
+  active,
+  filled,
+  checked,
+  onFill,
+  onCheck,
+}: {
+  puzzle: Crossword;
+  active: boolean;
+  filled: Record<string, string>;
+  checked: boolean;
+  onFill: (next: Record<string, string>) => void;
+  onCheck: () => void;
+}) {
+  const layout = crosswordLayout(puzzle);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [cursor, setCursor] = useState<{ row: number; col: number } | null>(null);
+  const [dir, setDir] = useState<"across" | "down">("across");
+  const playable = layout.answers.flatMap((row, rowIndex) =>
+    row.flatMap((letter, colIndex) => (letter ? [{ row: rowIndex, col: colIndex, letter }] : [])),
+  );
+  const solved = playable.every((cell) => filled[cellKey(cell.row, cell.col)] === cell.letter);
+  const showMarks = checked || solved;
+
+  const focusInput = () => {
+    inputRef.current?.focus();
+  };
+
+  const selectCell = (row: number, col: number) => {
+    const crossing = wordsAt(puzzle, row, col);
+    if (cursor?.row === row && cursor.col === col && crossing.length > 1) {
+      setDir((current) => (current === "across" ? "down" : "across"));
+    } else if (!crossing.some((word) => word.dir === dir) && crossing[0]) {
+      setDir(crossing[0].dir === "down" ? "down" : "across");
+    }
+    setCursor({ row, col });
+    focusInput();
+  };
+
+  const moveAlong = (row: number, col: number, step: number) => {
+    const word =
+      wordsAt(puzzle, row, col).find((item) => item.dir === dir) ?? wordsAt(puzzle, row, col)[0];
+    if (!word) return { row, col };
+    const cells = wordCells(word);
+    const index = cells.findIndex((cell) => cell.row === row && cell.col === col);
+    return cells[Math.max(0, Math.min(cells.length - 1, index + step))] ?? { row, col };
+  };
+
+  const writeLetter = (letter: string) => {
+    if (!cursor || solved) return;
+    const next = { ...filled, [cellKey(cursor.row, cursor.col)]: letter };
+    onFill(next);
+    const advanced = moveAlong(cursor.row, cursor.col, 1);
+    setCursor(advanced);
+  };
+
+  const eraseLetter = () => {
+    if (!cursor || solved) return;
+    const key = cellKey(cursor.row, cursor.col);
+    if (filled[key]) {
+      const next = { ...filled };
+      delete next[key];
+      onFill(next);
+      return;
+    }
+    const previous = moveAlong(cursor.row, cursor.col, -1);
+    const prevKey = cellKey(previous.row, previous.col);
+    const next = { ...filled };
+    delete next[prevKey];
+    onFill(next);
+    setCursor(previous);
+  };
+
+  useEffect(() => {
+    if (!active) {
+      inputRef.current?.blur();
+      return;
+    }
+    const first = playable[0];
+    if (!first) return;
+    setCursor((current) => current ?? { row: first.row, col: first.col });
+  }, [active, puzzle.id]);
+
+  return (
+    <div className="shorts-crossword">
+      <p className="kicker accent">{shorts.crossword}</p>
+      <strong>{puzzle.ask}</strong>
+      <div
+        className="shorts-crossword-grid"
+        style={{ gridTemplateColumns: `repeat(${puzzle.cols}, 36px)` }}
+      >
+        {layout.answers.map((row, rowIndex) =>
+          row.map((letter, colIndex) => {
+            if (!letter) {
+              return <span key={cellKey(rowIndex, colIndex)} className="shorts-crossword-cell is-block" />;
+            }
+            const key = cellKey(rowIndex, colIndex);
+            const value = filled[key] ?? "";
+            const on = cursor?.row === rowIndex && cursor.col === colIndex;
+            const mark = showMarks && value ? (value === letter ? " is-right" : " is-wrong") : "";
+            return (
+              <button
+                key={key}
+                className={`shorts-crossword-cell${on ? " is-on" : ""}${mark}`}
+                type="button"
+                aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}`}
+                onClick={() => selectCell(rowIndex, colIndex)}
+              >
+                {layout.numbers[rowIndex][colIndex] ? (
+                  <span className="shorts-crossword-num">{layout.numbers[rowIndex][colIndex]}</span>
+                ) : null}
+                {value}
+              </button>
+            );
+          }),
+        )}
+      </div>
+      <ul className="shorts-crossword-clues">
+        {puzzle.words.map((word) => (
+          <li key={`${word.num}-${word.dir}`}>
+            {word.num} {word.dir === "across" ? "Across" : "Down"}: {word.clue}
+          </li>
+        ))}
+      </ul>
+      <button className="shorts-crossword-check" type="button" onClick={onCheck} disabled={solved}>
+        {shorts.check}
+      </button>
+      {solved ? <p className="shorts-prompt-reply">{puzzle.reply}</p> : null}
+      <p className="shorts-prompt-skip">{shorts.skip}</p>
+      <input
+        ref={inputRef}
+        className="shorts-crossword-input"
+        value=""
+        autoCapitalize="characters"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        inputMode="text"
+        aria-label="Crossword letter"
+        onChange={(event) => {
+          const letter = event.target.value.replace(/[^a-zA-Z]/g, "").slice(-1).toUpperCase();
+          if (letter) writeLetter(letter);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            eraseLetter();
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+function AskSlide({
+  prompt,
+  picked,
+  onPick,
+}: {
+  prompt: Prompt;
+  picked: number | null;
+  onPick: (optionIndex: number) => void;
+}) {
+  return (
+    <div className="shorts-ask">
+      <p className="kicker accent">{prompt.kind === "puzzle" ? shorts.puzzle : shorts.question}</p>
+      <strong>{prompt.ask}</strong>
+      <div className="shorts-prompt-options">
+        {prompt.options.map((option, optionIndex) => (
+          <button
+            key={option}
+            className={
+              picked === null
+                ? "chip"
+                : optionIndex === prompt.answer
+                  ? "chip is-right"
+                  : picked === optionIndex
+                    ? "chip is-wrong"
+                    : "chip"
+            }
+            type="button"
+            disabled={picked !== null}
+            onClick={() => onPick(optionIndex)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      {picked !== null ? <p className="shorts-prompt-reply">{prompt.reply}</p> : null}
+      <p className="shorts-prompt-skip">{shorts.skip}</p>
     </div>
   );
 }

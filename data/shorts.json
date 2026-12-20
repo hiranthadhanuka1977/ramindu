@@ -6,42 +6,427 @@
   "close": "Close",
   "like": "Thumbs up",
   "dislike": "Thumbs down",
+  "skip": "Swipe up to skip",
+  "question": "Question",
+  "puzzle": "Puzzle",
+  "crossword": "Crossword",
+  "check": "Check",
+  "crosswords": [
+    {
+      "id": "peak-cani",
+      "ask": "Fill the two words.",
+      "reply": "Stay at peak. CANI is continuous improvement.",
+      "rows": 4,
+      "cols": 4,
+      "words": [
+        {
+          "num": 1,
+          "dir": "across",
+          "row": 1,
+          "col": 0,
+          "answer": "PEAK",
+          "clue": "Stay at this before you decide"
+        },
+        {
+          "num": 2,
+          "dir": "down",
+          "row": 0,
+          "col": 2,
+          "answer": "CANI",
+          "clue": "Continuous and never-ending improvement"
+        }
+      ]
+    },
+    {
+      "id": "result-action",
+      "ask": "Fill the two words.",
+      "reply": "Track the result. Name the action.",
+      "rows": 6,
+      "cols": 6,
+      "words": [
+        {
+          "num": 1,
+          "dir": "across",
+          "row": 2,
+          "col": 0,
+          "answer": "RESULT",
+          "clue": "What a finished session must change"
+        },
+        {
+          "num": 2,
+          "dir": "down",
+          "row": 0,
+          "col": 5,
+          "answer": "ACTION",
+          "clue": "Advice is unfinished without this"
+        }
+      ]
+    }
+  ],
   "items": [
     {
       "id": "mind",
       "title": "What is on you",
+      "line": "Name what is actually on you, not the plan you already have.",
       "src": "/shorts/short-mind.mp4",
-      "duration": "0:05"
+      "duration": "0:05",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you name first?",
+        "options": ["The plan you already have", "What is actually on you"],
+        "answer": 1,
+        "reply": "Start with what is actually on you."
+      }
     },
     {
       "id": "wait",
       "title": "The work is waiting",
+      "line": "The work is waiting because the team still waits on you.",
       "src": "/shorts/short-wait.mp4",
-      "duration": "0:06"
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "Who is the work waiting on?",
+        "options": ["The market", "You"],
+        "answer": 1,
+        "reply": "The work is waiting on you."
+      }
     },
     {
       "id": "standard",
       "title": "What you tolerate",
+      "line": "You get what you tolerate, so name what you will no longer hold.",
       "src": "/shorts/short-standard.mp4",
-      "duration": "0:06"
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Which line is the standard?",
+        "options": ["You get what you tolerate.", "You get what you hope for."],
+        "answer": 0,
+        "reply": "You get what you tolerate."
+      }
     },
     {
       "id": "piece",
       "title": "The next piece",
+      "line": "Take the next piece in front of you, not the whole year.",
       "src": "/shorts/short-piece.mp4",
-      "duration": "0:06"
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Which comes first?",
+        "options": ["The whole year", "The next piece"],
+        "answer": 1,
+        "reply": "Take the next piece, not the year."
+      }
     },
     {
       "id": "leave",
       "title": "Say it, then leave",
+      "line": "Say the standard out loud, then leave the room.",
       "src": "/shorts/short-leave.mp4",
-      "duration": "0:06"
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you do after you say it?",
+        "options": ["Stay and explain again", "Leave the room"],
+        "answer": 1,
+        "reply": "Say it, then leave."
+      }
     },
     {
       "id": "morning",
       "title": "Before you walk in",
+      "line": "Check the action before you walk in, not the revenue.",
       "src": "/shorts/short-morning.mp4",
-      "duration": "0:06"
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you check before you walk in?",
+        "options": ["The revenue", "The action"],
+        "answer": 1,
+        "reply": "Check the action, not the revenue."
+      }
+    },
+    {
+      "id": "burning",
+      "title": "The burning matter",
+      "line": "Start with the result you are not getting, not a general review.",
+      "src": "/shorts/short-burning.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "Where does the work start?",
+        "options": ["A general life review", "The result that is stuck"],
+        "answer": 1,
+        "reply": "Start with the burning matter."
+      }
+    },
+    {
+      "id": "peak",
+      "title": "Stay at your peak",
+      "line": "Stay at peak before you decide, so the choice is not made tired.",
+      "src": "/shorts/short-peak.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "When do you decide the hard thing?",
+        "options": ["When you are tired", "When you are at peak"],
+        "answer": 1,
+        "reply": "Decide from peak, not from fatigue."
+      }
+    },
+    {
+      "id": "cani",
+      "title": "Improve the next piece",
+      "line": "Improve the next piece today, then come back and improve it again.",
+      "src": "/shorts/short-cani.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "What does CANI ask of you?",
+        "options": ["One finished overhaul", "Continuous improvement"],
+        "answer": 1,
+        "reply": "CANI is continuous and never-ending improvement."
+      }
+    },
+    {
+      "id": "bigger",
+      "title": "You are bigger",
+      "line": "You are bigger than this circumstance, so take the next piece of it.",
+      "src": "/shorts/short-piece.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Which line holds?",
+        "options": ["The circumstance is bigger", "You are bigger"],
+        "answer": 1,
+        "reply": "You are bigger than the circumstance."
+      }
+    },
+    {
+      "id": "leader",
+      "title": "A leader, not a manager",
+      "line": "Lead the standard, and stop holding every piece of the work.",
+      "src": "/shorts/short-leave.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What is the leader's work?",
+        "options": ["Hold every task", "Lead the standard"],
+        "answer": 1,
+        "reply": "A leader holds the standard."
+      }
+    },
+    {
+      "id": "fearless",
+      "title": "One fearless action",
+      "line": "Leave with one fearless action, because advice without a move is unfinished.",
+      "src": "/shorts/short-morning.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "When is the advice finished?",
+        "options": ["When it feels clear", "When a move is named"],
+        "answer": 1,
+        "reply": "Advice without a move is unfinished."
+      }
+    },
+    {
+      "id": "results",
+      "title": "Results over insight",
+      "line": "A session that feels good and changes nothing has already failed.",
+      "src": "/shorts/short-mind.mp4",
+      "duration": "0:05",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "What counts as a finished session?",
+        "options": ["A good feeling", "A changed result"],
+        "answer": 1,
+        "reply": "Results over insight."
+      }
+    },
+    {
+      "id": "declare",
+      "title": "Declare the standard",
+      "line": "Write the standard you will not break, then hold the room to it.",
+      "src": "/shorts/short-wait.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you do with a standard?",
+        "options": ["Keep it private", "Declare it and hold it"],
+        "answer": 1,
+        "reply": "Declare the standard, then hold it."
+      }
+    },
+    {
+      "id": "drives",
+      "title": "What actually drives you",
+      "line": "Find what actually drives the person, then put the work on that drive.",
+      "src": "/shorts/short-standard.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you look for first?",
+        "options": ["A borrowed goal", "What actually drives them"],
+        "answer": 1,
+        "reply": "Use the deepest drive, not a borrowed goal."
+      }
+    },
+    {
+      "id": "bands",
+      "title": "Name the band",
+      "line": "Name the band the team is in, then stop calling average a win.",
+      "src": "/shorts/short-piece.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Which band is above average?",
+        "options": ["AP", "AAP"],
+        "answer": 1,
+        "reply": "AAP is above average. AP is average."
+      }
+    },
+    {
+      "id": "engaged",
+      "title": "Fully engaged",
+      "line": "Full engagement shows up in the work, not in a speech about effort.",
+      "src": "/shorts/short-leave.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "Where does engagement show?",
+        "options": ["In the speech", "In the work"],
+        "answer": 1,
+        "reply": "Engagement shows up in the work."
+      }
+    },
+    {
+      "id": "barrier",
+      "title": "The barrier inside",
+      "line": "The knowledge is often already there. The barrier is usually inside.",
+      "src": "/shorts/short-morning.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Where is the usual barrier?",
+        "options": ["Missing knowledge", "Inside the person"],
+        "answer": 1,
+        "reply": "The invisible barrier is usually inside."
+      }
+    },
+    {
+      "id": "compress",
+      "title": "Pull the year forward",
+      "line": "A ten-year result can move closer when the plan is cut into pieces.",
+      "src": "/shorts/short-mind.mp4",
+      "duration": "0:05",
+      "prompt": {
+        "kind": "question",
+        "ask": "How does a long goal move?",
+        "options": ["Wait the full ten years", "Cut it into pieces"],
+        "answer": 1,
+        "reply": "Cut the long goal into pieces."
+      }
+    },
+    {
+      "id": "mission",
+      "title": "Larger than yourself",
+      "line": "Hold a mission larger than comfort, or the team will follow your mood.",
+      "src": "/shorts/short-wait.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What should the team follow?",
+        "options": ["Your mood", "A mission larger than comfort"],
+        "answer": 1,
+        "reply": "Hold a mission larger than yourself."
+      }
+    },
+    {
+      "id": "people",
+      "title": "People are the system",
+      "line": "The breakthrough sits with people at their best, not with another plan.",
+      "src": "/shorts/short-standard.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "Where does the breakthrough sit?",
+        "options": ["Another plan", "People at their best"],
+        "answer": 1,
+        "reply": "People are the system."
+      }
+    },
+    {
+      "id": "contract",
+      "title": "Commitment is the contract",
+      "line": "Commitment is the contract. Spectators do not get the close work.",
+      "src": "/shorts/short-piece.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "Who gets the close work?",
+        "options": ["A spectator", "A person who commits"],
+        "answer": 1,
+        "reply": "Commitment is the contract."
+      }
+    },
+    {
+      "id": "track",
+      "title": "Track the move",
+      "line": "Track whether the move happened. A feeling of progress is not the measure.",
+      "src": "/shorts/short-leave.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you track?",
+        "options": ["The feeling of progress", "Whether the move happened"],
+        "answer": 1,
+        "reply": "Track the move, not the feeling."
+      }
+    },
+    {
+      "id": "hold",
+      "title": "Hold what you declared",
+      "line": "Stop enduring what you already said you would no longer hold.",
+      "src": "/shorts/short-morning.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "puzzle",
+        "ask": "What do you stop doing?",
+        "options": ["Declaring the standard", "Enduring what you will not hold"],
+        "answer": 1,
+        "reply": "Stop enduring what you will not hold."
+      }
+    },
+    {
+      "id": "move",
+      "title": "Name the next move",
+      "line": "Name the next move before you leave, and put a time on it.",
+      "src": "/shorts/short-mind.mp4",
+      "duration": "0:05",
+      "prompt": {
+        "kind": "question",
+        "ask": "What do you name before you leave?",
+        "options": ["A general intention", "The next move and its time"],
+        "answer": 1,
+        "reply": "Name the next move, and put a time on it."
+      }
+    },
+    {
+      "id": "today",
+      "title": "Improve today",
+      "line": "Top performers stall without a new challenge, so give today one.",
+      "src": "/shorts/short-wait.mp4",
+      "duration": "0:06",
+      "prompt": {
+        "kind": "question",
+        "ask": "What keeps a top performer moving?",
+        "options": ["The same challenge", "A new challenge"],
+        "answer": 1,
+        "reply": "Give today a new challenge."
+      }
     }
   ]
 }

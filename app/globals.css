@@ -708,10 +708,48 @@ a {
   opacity: 0.55;
 }
 
+.home-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .home-feed {
   padding: 0;
   container-type: size;
   scroll-snap-type: y mandatory;
+}
+
+.home-short-cue {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 3;
+  color: var(--ember);
+  pointer-events: none;
+  animation: home-short-cue 1.5s ease-in-out infinite;
+}
+
+.home-short-cue svg {
+  display: block;
+}
+
+@keyframes home-short-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-short-cue {
+    animation: none;
+  }
 }
 
 .home-banner {

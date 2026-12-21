@@ -80,21 +80,28 @@ export function HomeScreen() {
 
   return (
     <section className="view">
-      <div className="scroll home-feed" ref={feedRef} onScroll={onFeedScroll}>
-        <div className="home-banner">
-          <EventCarousel />
-          <h2 className="home-inspire">{shorts.inspire}</h2>
+      <div className="home-stage">
+        <div className="scroll home-feed" ref={feedRef} onScroll={onFeedScroll}>
+          <div className="home-banner">
+            <EventCarousel />
+            <h2 className="home-inspire">{shorts.inspire}</h2>
+          </div>
+          <button className="home-short" type="button" ref={shortRef} onClick={openShort}>
+            <video src={lead.src} muted loop playsInline preload="metadata" />
+            <span className="clip-veil" />
+            <span className="clip-time">{lead.duration}</span>
+            <span className="home-short-copy">
+              <span className="kicker accent">{shorts.kicker}</span>
+              <strong>{lead.title}</strong>
+              <span>{shorts.homeHint}</span>
+            </span>
+          </button>
         </div>
-        <button className="home-short" type="button" ref={shortRef} onClick={openShort}>
-          <video src={lead.src} muted loop playsInline preload="metadata" />
-          <span className="clip-veil" />
-          <span className="clip-time">{lead.duration}</span>
-          <span className="home-short-copy">
-            <span className="kicker accent">{shorts.kicker}</span>
-            <strong>{lead.title}</strong>
-            <span>{shorts.homeHint}</span>
+        {watching ? null : (
+          <span className="home-short-cue" aria-hidden="true">
+            <ScrollUpIcon />
           </span>
-        </button>
+        )}
       </div>
       {watching ? (
         <ShortsPlayer
@@ -161,6 +168,21 @@ function Chevron() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ScrollUpIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 19V5M6.5 10.5L12 5l5.5 5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

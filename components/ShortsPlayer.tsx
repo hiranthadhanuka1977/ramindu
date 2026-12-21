@@ -112,6 +112,22 @@ function wordsAt(puzzle: Crossword, row: number, col: number) {
   );
 }
 
+function givenKeys(puzzle: Crossword) {
+  return new Set((puzzle.given ?? []).map((cell) => cellKey(cell.row, cell.col)));
+}
+
+function cellLetter(
+  filled: Record<string, string>,
+  given: Set<string>,
+  answers: (string | null)[][],
+  row: number,
+  col: number,
+) {
+  const key = cellKey(row, col);
+  if (given.has(key)) return answers[row][col] ?? "";
+  return filled[key] ?? "";
+}
+
 export function ShortThumb({ short, onOpen }: { short: Short; onOpen: () => void }) {
   return (
     <button className="short-card" type="button" onClick={onOpen}>
@@ -416,14 +432,18 @@ function CrosswordSlide({
   onCheck: () => void;
 }) {
   const layout = crosswordLayout(puzzle);
+  const given = givenKeys(puzzle);
   const inputRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<{ row: number; col: number } | null>(null);
   const [dir, setDir] = useState<"across" | "down">("across");
   const playable = layout.answers.flatMap((row, rowIndex) =>
     row.flatMap((letter, colIndex) => (letter ? [{ row: rowIndex, col: colIndex, letter }] : [])),
   );
-  const solved = playable.every((cell) => filled[cellKey(cell.row, cell.col)] === cell.letter);
+  const solved = playable.every(
+    (cell) => cellLetter(filled, given, layout.answers, cell.row, cell.col) === cell.letter,
+  );
   const showMarks = checked || solved;
+  const isGiven = (row: number, col: number) => given.has(cellKey(row, col));
 
   const focusInput = () => {
     inputRef.current?.focus();
@@ -449,24 +469,37 @@ function CrosswordSlide({
     return cells[Math.max(0, Math.min(cells.length - 1, index + step))] ?? { row, col };
   };
 
+  const nextOpen = (row: number, col: number, step: number) => {
+    let current = { row, col };
+    for (let i = 0; i < playable.length; i += 1) {
+      const next = moveAlong(current.row, current.col, step);
+      if (next.row === current.row && next.col === current.col) return current;
+      current = next;
+      if (!isGiven(current.row, current.col)) return current;
+    }
+    return current;
+  };
+
   const writeLetter = (letter: string) => {
     if (!cursor || solved) return;
-    const next = { ...filled, [cellKey(cursor.row, cursor.col)]: letter };
+    const target = isGiven(cursor.row, cursor.col) ? nextOpen(cursor.row, cursor.col, 1) : cursor;
+    if (isGiven(target.row, target.col)) return;
+    const next = { ...filled, [cellKey(target.row, target.col)]: letter };
     onFill(next);
-    const advanced = moveAlong(cursor.row, cursor.col, 1);
-    setCursor(advanced);
+    setCursor(nextOpen(target.row, target.col, 1));
   };
 
   const eraseLetter = () => {
     if (!cursor || solved) return;
     const key = cellKey(cursor.row, cursor.col);
-    if (filled[key]) {
+    if (!isGiven(cursor.row, cursor.col) && filled[key]) {
       const next = { ...filled };
       delete next[key];
       onFill(next);
       return;
     }
-    const previous = moveAlong(cursor.row, cursor.col, -1);
+    const previous = nextOpen(cursor.row, cursor.col, -1);
+    if (isGiven(previous.row, previous.col)) return;
     const prevKey = cellKey(previous.row, previous.col);
     const next = { ...filled };
     delete next[prevKey];
@@ -479,7 +512,7 @@ function CrosswordSlide({
       inputRef.current?.blur();
       return;
     }
-    const first = playable[0];
+    const first = playable.find((cell) => !given.has(cellKey(cell.row, cell.col))) ?? playable[0];
     if (!first) return;
     setCursor((current) => current ?? { row: first.row, col: first.col });
   }, [active, puzzle.id]);
@@ -498,15 +531,17 @@ function CrosswordSlide({
               return <span key={cellKey(rowIndex, colIndex)} className="shorts-crossword-cell is-block" />;
             }
             const key = cellKey(rowIndex, colIndex);
-            const value = filled[key] ?? "";
+            const givenCell = given.has(key);
+            const value = cellLetter(filled, given, layout.answers, rowIndex, colIndex);
             const on = cursor?.row === rowIndex && cursor.col === colIndex;
             const mark = showMarks && value ? (value === letter ? " is-right" : " is-wrong") : "";
             return (
               <button
                 key={key}
-                className={`shorts-crossword-cell${on ? " is-on" : ""}${mark}`}
+                className={`shorts-crossword-cell${on ? " is-on" : ""}${givenCell ? " is-given" : ""}${mark}`}
                 type="button"
-                aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}`}
+                aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}${givenCell ? `, given ${value}` : ""}`}
+                aria-readonly={givenCell || undefined}
                 onClick={() => selectCell(rowIndex, colIndex)}
               >
                 {layout.numbers[rowIndex][colIndex] ? (

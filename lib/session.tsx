@@ -83,6 +83,7 @@ export type Session = {
   notices: PracticeNotice[];
   knownPractices: string[];
   shortVotes: Record<string, ShortVote>;
+  bookmarks: string[];
   cueAnswers: Record<string, string | string[]>;
   person: PersonRead;
 };
@@ -116,6 +117,7 @@ export const initialSession: Session = {
   notices: [],
   knownPractices: [],
   shortVotes: {},
+  bookmarks: [],
   cueAnswers: {},
   person: {},
 };
@@ -148,6 +150,7 @@ type SessionApi = {
   markNoticesRead: () => void;
   markActionDone: () => void;
   voteShort: (id: string, vote: ShortVote) => void;
+  toggleBookmark: (id: string) => void;
   showAction: (actionId: string) => void;
   hideAction: () => void;
 };
@@ -208,6 +211,18 @@ function readVotes(value: unknown): Record<string, ShortVote> {
   return votes;
 }
 
+function readBookmarks(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const bookmarks: string[] = [];
+  for (const id of value) {
+    if (typeof id !== "string" || !id || seen.has(id)) continue;
+    seen.add(id);
+    bookmarks.push(id);
+  }
+  return bookmarks;
+}
+
 function readNotices(value: unknown): PracticeNotice[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
@@ -240,6 +255,7 @@ function hydrate(raw: string): Session {
     notices: [],
     knownPractices: [],
     shortVotes: readVotes(parsed.shortVotes),
+    bookmarks: readBookmarks(parsed.bookmarks),
     cueAnswers: readCueAnswers(parsed.cueAnswers),
     person: readPerson(parsed.person),
   };
@@ -617,6 +633,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const toggleBookmark = (id: string) => {
+    setSession((current) => {
+      const bookmarks = current.bookmarks.includes(id)
+        ? current.bookmarks.filter((item) => item !== id)
+        : [...current.bookmarks, id];
+      return { ...current, bookmarks };
+    });
+  };
+
   const value: SessionApi = {
     ready,
     sessionReady: boundEmail !== undefined && (email ?? null) === boundEmail,
@@ -636,6 +661,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     markNoticesRead,
     markActionDone,
     voteShort,
+    toggleBookmark,
     showAction: setOpenActionId,
     hideAction: () => setOpenActionId(null),
   };

@@ -1880,7 +1880,10 @@ textarea:focus,
 .btn:focus-visible,
 .chip:focus-visible,
 .tab:focus-visible,
-.card-link:focus-visible {
+.card-link:focus-visible,
+.library-filter:focus-visible,
+.clip-save:focus-visible,
+.when button:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
@@ -2091,9 +2094,45 @@ textarea:focus,
   font-size: 13px;
 }
 
+.library-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .library-tabs {
   width: fit-content;
-  margin-top: 12px;
+}
+
+.library-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(244, 239, 232, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.library-filter svg {
+  width: 16px;
+  height: 16px;
+}
+
+.library-filter.on {
+  background: #f4efe8;
+  color: #141210;
+}
+
+.library-empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .library-free {
@@ -2174,6 +2213,10 @@ textarea:focus,
     linear-gradient(180deg, #2c221c 0%, #14110e 46%, #0a0908 100%);
 }
 
+.clip-wrap {
+  position: relative;
+}
+
 .clip {
   position: relative;
   display: block;
@@ -2189,6 +2232,33 @@ textarea:focus,
   text-align: left;
   cursor: pointer;
   appearance: none;
+}
+
+.clip-save {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(12, 10, 8, 0.72);
+  color: #f7f2eb;
+  cursor: pointer;
+}
+
+.clip-save svg {
+  width: 16px;
+  height: 16px;
+}
+
+.clip-save.on {
+  color: var(--ember);
 }
 
 .clip img {
@@ -2604,6 +2674,12 @@ textarea:focus,
 
 .shorts-crossword-cell.is-on {
   border-color: #ff6a33;
+}
+
+.shorts-crossword-cell.is-given {
+  background: #221c18;
+  color: var(--muted);
+  cursor: default;
 }
 
 .shorts-crossword-cell.is-right {
